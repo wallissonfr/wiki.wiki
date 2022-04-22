@@ -1,0 +1,10 @@
+Para renomear é necessário primeiro ir no seguinte caminho:
+ nano /etc/default/grub
+Na linha com o nome:
+ GRUB_CMDLINE_LINUX=""
+Adicione:
+ GRUB_CMDLINE_LINUX="net.ifnames=0 biosdevname=0"
+Salve o arquivo e execute o comando:
+ grub-mkconfig -o /boot/grub/grub.cfg
+Não esqueça de mudar o arquivo /etc/network/interfaces para '''eth0'''
+Reinicie e máquina e a placa já estará alterada.
