@@ -1,0 +1,7 @@
+===Chat com duas máquinas ===
+
+Máquina 1
+ nc -l -p 1000 -v
+Máquina 2
+ nc 192.168.0.102  1000
+As máquinas conversão na porta 1000
