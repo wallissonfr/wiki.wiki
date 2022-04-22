@@ -1,0 +1,620 @@
+==Instalacao==
+Na primeira tela digite A
+
+Na segunda tela digite I
+
+Escolha a opção Brazilian (without accent keys) -> selecione com o Enter e depois vá em >>> Continue with br.noacc.kbd keymap  -> Tecle Enter
+
+Em How would you like to partition your disk?
+ Auto (UFS) Guided Disk Setup  -> Ok
+
+Posteriormente digite
+ Yes
+Depois
+ Exit
+==Configuracoes Iniciais==
+Ao iniciar digite espaço para travar os segundos na tela de boot
+===Configurando IP vi web===
+ System -> Setup Wizard - Step 5 of 9 - Digite o IP e a mascara
+===Proteger o console com senha===
+ System -> Advanced ->  Admin Access -> Console Options -> Console Options -> Console Menu -> Maque a opção password protect the console menu
+===Configurar E-mail===
+ System -> Advanced ->  Notifications
+===Instalacao do Certificado Web===
+ System -> Certificate Manager -> CAs -> Add -> Descriptive name = CA-INTERNA -> Method = Create an Internal Certificate Authority
+ 
+ System -> Certificate Manager -> Certificates -> Add -> Method = Create an Internal Certificate -> Descriptive name = Certificado do Firewall PFSense
+
+ System -> Advanced -> Admin Access -> SSL/TLS Certificate = Certificado do Firewall PFSense -> Save
+===Configurando DHCP Server ===
+ Service -> DHCP Server -> Escolher a Rede -> Enable - Enable DHCP server on interface -> Range -> Save
+
+=== Fixando IP pelo MAC Address ===
+1 opção:
+ Service -> DHCP Server -> Escolher a Rede -> DHCP Static Mappings for this Interface -> +Add -> Digite o MAC Andress, IP e outras opções.
+2 opção:
+  Status -> DHCP Leases > Escolhar o IP address/MAC address -> Actions = Primeiro Botão + -> Save
+
+=== Configurando DHCP Relay ===
+* O DHCP server não pode está habilitado
+  Service -> DHCP Relay -> Selecione as Interfaces -> Destination Server = Digite o Servidor -> Save
+=== DNS Alternativo ===
+ System -> General Setup -> DNS Server Settings
+=== DNS Resolver ===
+ Services -> DNS resolver
+Caso queira que a máquina resolva um nome, vá em 
+ [...]-> Host Overrides -> +Add -> Digite o nome do Host, dominio, e IP e depois salve
+=== DNS Dynamic DNS ===
+ Services -> Dynamic DNS -> Dynamic DNS Clients -> +Add
+==Firewall==
+
+===Alias===
+ Firewall -> Aliases
+
+===Regras===
+ Firewall -> Rules -> Interface de rede
+===Configurando regras de redirecionamento (NAT)===
+ Firewall -> NAT -> Port Forward
+
+Depois vá em
+ Interfaces -> WAN -> Reserverd Networks -> Desmarcar as duas opções
+
+===Configurando regras de redirecionamento (DNAT)===
+ Firewall -> NAT -> Add
+ Configurando RDP
+ Interfaces -> WAN 
+ Protocol -> TCP
+ Destination -> WAN address
+ Destination port range From -> From port = Other, Custom = 63389, To port = Other, Custom = 63389
+ Redirect target IP -> 10.0.0.10
+ Redirect target por -> MS RDP ou Custom = 3389
+ Nat reflection -> Use system default
+ Filter rule association -> Rule NAT
+
+===Configurando regras agendadas===
+ Firewall -> Schedules -> +Add
+
+==VPN==
+
+===Configurando IPsec===
+ VPN -> IPsec -> Tunnels -> Add P1 
+
+Configuração 1 fase IPsec
+
+General Information
+ Key Exchange version = IKEv1
+ Internet Protocol = IPv4
+ Interface = WAN
+ Remote Gateway = IP da WAN do outro pfsense
+ Descripiton = VPN com a rede xxx
+Phase 1 Proposal (Authentication)
+ Authentication Method = Mutal PSK
+ Negotiation mode = Main
+ My identifier = My IP address
+ Peer identifier = Peer IP address
+ Pre-Shared Key = digite uma chave que preferir
+Phase 1 Proposal 
+ Encryption Algorithm 
+  Algorithm = AES
+  Key Lenfth = 256 bits
+  Hash = SHA256
+  DH Group = 2 (1024 bit)
+
+Configuração 2 fase IPsec
+ +Show Phase 2 Entries (0) -> +Add P2
+
+General Information
+ Mode = Tunnel IPv4
+ Local Network = Lan subnet
+ NAT/BINAT translation = None
+ Remote Network = IP local Destino
+ Description = Rde local da empresa filial
+
+Phase 2 Proposal (SA/Key Exchange)
+ Protocol = ESP
+ Encryption Algorithms(marque) = AES, 3DES
+ Hash Algorithms (marcar) = SHA256
+ PFS key group = 2( 1024 bit)
+ Lifetime 3600
+
+===Configurando OpenVPN===
+CONFIGURAÇÃO PFSENSE Server
+ VPN -> OpenVPN -> Servers
+
+General Information
+ Server mode = Peer to Peer (Shared Key)
+ Protocol = UDP on IPv4 only
+ Device mode = tun - Layer 3 Tunner Mode
+ Interface = WAN
+ Local Port = 1194
+ Description = Rede VPN Matriz
+
+Tunnel Settings
+ IPv4 Tunnel Network =  20.0.0.0/24 (Ranger de ip da VPN)
+ IPv4 Remote network(s) = 11.0.0.0/24 (Ranger local do pfsense02)
+
+Depois de salvar vá na conexão criado e clique em editar
+ Cryptographic Settings 
+  Shared Key = Copie o conteudo
+
+CONFIGURAÇÃO PFSENSE Client
+ VPN -> OpenVPN -> Clients
+
+General Information
+ Server mode = Peer to Peer (Shared Key)
+ Protocol = UDP on IPv4 only
+ Device mode = tun - Layer 3 Tunner Mode
+ Interface = WAN
+ Local Port = 1194
+ Server host or address = 10.200.100.222
+ Server Port = 1194
+ Description = Conexao VPN com a matriz
+Cryptographic Settings
+ Auto Generate  = Desmarca a opção e copia e cola a chave do pfsense server em Shared Key
+ Encryption Algorithm = AES-128-CBC (128 bit key, 128 bit block)
+ Auth digest Algorithm = SHA256 (256-bit)
+
+Tunnel Settings
+ IPv4 Tunnel Network =  20.0.0.0/24 (Ranger de ip da VPN)
+ IPv4 Remote network(s) = 10.0.0.0/24 (Ranger local do pfsense01 server )
+
+* É necessário liberar o FIREWALL dos PFSense
+===Configurando OpenVPN (cliente to site)===
+ VPN -> OpenVPN -> Wizards
+Escolha os certificados
+ step 9 of 11
+General OpenVPN Server Information
+ interface = WAN
+ Protocol = UDP on IPv4 only
+ Local Port 1194
+ Description = VPN para clientes externos
+Tunnel Settings 
+ Tunnel Network = 20.0.0.0/24
+ Redirect Gateway = Marcar 
+ Local Network = 10.0.0.0/24
+ Inter-Client Communication = Marcar 
+Client Settings 
+ Dynamic IP = Marcar
+
+Próximo
+  step 10 of 11
+Traffic from clients to server
+ Firewall rule = marcar
+Traffic from clients through VPN
+ Open rule = marcar 
+Depois de configurar vá em :
+ System -> Package Manager-> Installed Packages -> Available Packages -> Procure = openvpn-client-export -> install
+Crie um usuario que vai conectar na VPN
+ System -> User Manager -> add -> Crie um usuario e no mesmo campo crie um certificado
+Baixe o Pacote
+ VPN -> OpenVPN -> Client Export -> OpenVPN Clients baixe e instale o software
+
+==Virtual IP - VIP==
+===Configurando IP alias===
+ Firewall -> Virtuais IPs -> +Add
+   
+Edit Virtual IP
+ Type = IP Alias
+ interface = WAN
+ Address type = Single address
+ Address(es) = 10.200.100.50/24 (Em produção seria um ip público)
+ Description = VIP IP Alias WebServer
+
+ Firewall -> NAT -> 1:1 -> Add
+
+Edit NAT 1:1 Entry
+ Interface = WAN
+ External Subnet IP = 10.200.100.50
+ Internal Ip
+  Type = Single Host
+  Address/mask = 172.16.0.200
+ Destination
+  Type = Any
+  Address/mask = Vazio
+ Description = Redirecionamento via VIP Alias WebServer
+ NAT refletion = Use system default
+
+Regra de Firewall
+ Firewall -> Rules
+
+Edit  Firewall Rule
+ Action = Pass
+ Interface = WAN
+ Address Family = IPv4
+ Protocol = TCP
+Source
+ any
+Destination 
+ Destination = Sigle host or alias
+ IP = 192.168.1.50
+ Destination Port Range (From) = HTTP(80)
+ Destination Port Range (To) = HTTP(80)
+
+===Proxy ARP===
+ Firewall -> Virtuais IPs -> +Add
+   
+Edit Virtual IP
+ Type = Proxy ARP
+ Interface = LAN
+ Address type = Single address
+ Address(es) = 10.0.0.50/32 (IP que será usado dentro da LAN para apontar para o Web Server)
+ Description = VIP IP Alias WebServer
+
+Regra de Firewall
+ Firewall -> NAT
+
+Edit Firewall Entry
+ Interface = LAN
+ Protocol = TCP
+ Destination  = 10.0.0.50 (VIP proxy ARP WebServer)
+ Destination Port Range (From) = HTTP(80) /  (To) = HTTP(80)
+ Redirect target IP = 172.16.0.13 
+ Redirect target port = HTTP
+ Description = Redirecionamento DMZ para LAN
+===Configurando CARP (Alta Disponibilidade) ===
+Pfsense 1
+ interfaces 
+  WAN  = 10.200.100.222 (DHCP)
+  LAN  = 10.0.0.1 (DHCP ativado)
+  SYNC = 172.16.0.1 (DHCP ativado)
+
+Pfsense2
+ interfaces 
+  WAN  = 10.200.100.148 (DHCP)
+  LAN  = 10.0.0.2 (DHCP desativado)
+  SYNC = 172.16.0.2 (DHCP desativado)
+Configuração Pfsense2
+ Interface -> DMZ
+  description = SYNC
+  IPv4 Address = 172.16.0.2
+
+ Interface -> LAN
+  description = LAN
+  IPv4 Address = 10.0.0.2
+
+ Service -> DHCP Server -> LAN -> Desativar DHCP
+
+ Service -> DHCP Server -> SYNC -> Desativar DHCP
+SICRONIZANDO
+Pfsense 1
+
+System -> High Avail Sync
+ State Synchronization Settings (pfsync)
+   Synchronize states = marcar
+   Synchronize Interface = SYNC
+   pfsync Synchronize Peer IP = 172.16.0.2 (ip do pfsense02)
+
+Configuration Synchronization Settings (XMLRPC Sync)
+  Synchronize Config to IP = 172.16.0.2
+  Remote System Username = usuario do pfsense 02
+  Remote System Password = senha do pfsense 02
+  Select options to sync = Marcar todas as opções
+
+Depois = Save
+
+Configurando o Virtual IP para WAN
+
+ Firewall -> Virtual IPs -> +Add
+   type = CARP
+   Interface = WAN
+   Andress type = Single address
+   Address(es) = 10.200.100.100   /128
+   Virtual IP Password = 102030 (Em produção você pode escolher qualquer uma senha)
+   VHID Group = 1
+   Advertising frequency = base = 1 Skew = 0
+   Description = CARP WAN
+Depois Save
+
+Configurando o Virtual IP para LAN
+
+ Firewall -> Virtual IPs -> +Add
+   type = CARP
+   Interface = LAN
+   Andress type = Single address
+   Address(es) = 10.0.0.3   /32
+   Virtual IP Password = 102030 (Em produção você pode escolher qualquer uma senha)
+   VHID Group = 2
+   Advertising frequency = base = 1 Skew = 0
+   Description = CARP LAN
+Depois Save
+
+Para verificar se a replicação funcionou vá em 
+ Status-> CARP (failover)
+O primeiro tem que está como MASTER e o segundo como BACKUP
+
+Depois vá em:
+ Services -> DHCP Server -> LAN
+   Gateway : 10.0.0.3
+ Depois save
+
+==Gateway, Roteamento e Limitadores no PFSense==
+===Configuração do Gateway===
+System -> Routing -> Gateways -> +Add
+ Edit Gateway
+   Interface = LAN
+   Address Family = IPv4
+   Name = GW_Alternativo
+   Gateway = 10.0.0.2
+   Gateway Monitoring = Desmarcado
+   Gateway Action = Desmarcardo
+   Monitor IP = 10.0.0.2
+   Force Sate = Desmarcado 
+   Description = Gateway Alternativo 
+
+Depois save
+
+Para verificar se o Gateway está funcionando 
+  Status -> Gateways
+
+===Configuração Rota Estática===
+System -> Routing -> Static Routes -> +Add
+===Redirecionamento Tráfego de Origem===
+ Firewall -> Traffic Shapper -> Wizards -> Dedicated Links traffic_shaper_wizard_dedicated.xml
+
+Para editar as regras do traffice shapper e no seguinte caminho: 
+ 
+ Firewall -> Rules > Floating
+
+===Configurando VLAN===
+ Interfaces -> Assignments -> VLANs -> +Add
+==Failover e Load Balance entre WANs==
+===Configurando o balanceando cargas entre duas interfaces WAN===
+System -> Routing -> Gateway Groups -> +Add
+ Edit Gateway Group Entry
+   Group Name =  LoadBalance
+   Gateway Priority =
+            | Gw_Alternativo | Tier 1  | Interface Address | Gateway Alternativo |
+            | WAN | Tier 1  | Interface Address | Gateway Alternativo |
+   Trigger Level = Packet Loss or High Latency
+   Description = LoadBalance
+
+Depois save
+
+Mude as regras do firewall
+ Firewall -> Rules -> LAN -> Na regra de Liberação de internet = edit -> Mudeo o Gateway para LoadBalance LoadBalance
+===Balaceamento de cargas entre servidores web===
+ Services -> Load Balancer -> Pools
+ 
+ Add/Edit Load Balancer - Pool Entry
+  name = PoolWeb
+  mode = Load Balance
+  Description =
+  Port = 80
+  Retry = 5
+
+ Add Item to the Pool (Adicionar os servidores web)
+  Monitor = HTTP
+  Server IP Address = 172.16.0.200
+  +Add Pool
+   Monitor = HTTP
+  Server IP Address = 172.16.0.201
+  +Add Pool
+
+ Services -> Load Balancer -> Virtual Server Entry
+  Edit Load Balancer - Virtual Entry
+    Name = VirtualWeb
+    Description =
+    IP Address = 192.168.1.111
+    Port = 80
+    Virtual Server Pool = PoolWeb
+    Fall-back Pool = None
+    Relay Protocol = TCP
+
+Depois crie uma regra de firewall liberando a porta 80
+
+Para saber o status vá em:
+ Status > Load Balancer -> Pools
+
+== Captive Portal ==
+===Configurando Captive Portal com autenticação local ===
+ Services -> Captive Portal -> +Add
+  Add Captive Portal Zone
+         Zone name = LAN
+         Zone description = Captive Portal LAN
+ Captive Portal Configuration
+         Enable = Enable Captive Portal
+         Interfaces = LAN
+         Idle Timeout (Minutes) = 20
+         Hard Timeout (Minutes) = 60
+         Logout popup windows = Enable logout popop window = Marcar  
+         after authentication Redirection URL = https://www.google.com.br
+ 
+Configurando Usuário: 
+ User Properties 
+    Username =  wallisson
+    password = *****
+ Effective Privileges
+  +add
+     Assigned privileges =  User - Services: Captive Portal login
+
+Depois Save
+
+===Auenticação por voucher no Captive Portal===
+ Services -> Captive Portal -> LAN -> Vouchers -> Edit -> Vouchers -> Save -> +Add
+   Voucher Rolls
+     Roll# = 1
+     Minutes per ticket = 60
+     Count = 1023
+     Comment = 
+Depois Save
+
+== Ferramentas de diagnóstico do PFsense ==
+===Configurando SNMP===
+ Services -> SNMP
+===Configurando  UPnP e NAT-PMP ===
+ Services -> UPnP e NAT-PMP
+
+===Configurando  UPnP e NAT-PMP ===
+ Services -> NTP
+===Configurando  Wake On LAN (WOL) ===
+ Services -> NTP
+
+=== Realizando Backup ===
+ Diagnostics -> Backup & Restore
+   Backup Contiguration
+      Backup area = All
+=== Realizando Backup ===
+ Diagnostics -> Backup & Restore
+  Restore Backup 
+   Restore area = All
+   Configuration file = Selecione o arquivo
+   
+Depois Restore Configuration
+
+=== Realizando Backup ===
+ System -> Update -> System Settings
+
+== Monitoramento do PFSense ==
+===Trabalhando com Logs===
+ Status -> System Logs
+===Personalizando o dashboard===
+ Status -> Dashboard
+   + -> escohe a opção
+
+== Squid no PFSENSE ==
+===Instalando o Squid===
+ System -> Package Manager -> Available Packages -> Search term = squid
+
+Depois de instalado o Squid ficará em :
+ Service -> Squid Proxy Server
+ Service -> Squid Proxy Reverse
+
+===Configurando Squid===
+É necessário configurar o cache primeiro
+ Service -> Squid Proxy Server -> Local Cache
+  
+ Service -> Squid Proxy Server -> General
+    Squid General Settings 
+       Enable Squid Proxy = Marcar (para ativar o squid)
+       Keep Settings/Data = Marcar (Caso o squid seja reinstalado mantém as configurações)
+    Logging Settings
+       Enable Access Logging = Marcar (Ativa acesso ao log)
+       Roate logs = 7
+    Headers Handling, Language and Other Customizations
+       Visible Hostname = pfsense01
+ 
+ Service -> Squid Proxy Server -> ACLs
+    Squid Access Control Lists
+        Allowed Subnets (Escolher as subnets onde será utilizado o proxy) = 10.0.0.0/24 
+        Unrestricted IPs (Ips que não passarão pelo squid) = 
+        Banned Hosts Addresses (Ips Banidos pelo proxy) =
+        Whitelist (Sites que serão liberados no proxy) = 
+        Blacklist (Sites bloqueados) =
+        Block Mime types (Reply Only) (Bloqueia extensões) =
+
+===Squid Transparente===
+ Service -> Squid Proxy Server -> General
+       Transparent Proxy Settings
+           Transparent HTTP proxy = Marcar
+           Transparent Proxy Interface(s) = LAN (Escolher a rede que vai ter o proxy)
+Depois save
+*O proxy transparente não bloqueia de forma nativa os sites em https
+
+===Squid SSL (Man in the Middle)===
+ Service -> Squid Proxy Server -> General
+        SSL Man In the Middle Filtering
+           HTTPS:/SSL Interception = Habilitar
+           SSL/MITM Mode = Splice Whitelist , Bump Otherwise
+           CA (Certificado) = É necessário criar um certificado.
+           Remote Cert Checks = Accept remote server certificate with erros
+           Certificate Adapt = Sets the "Not Before" (setValidBefore)
+
+===Squid Autenticando Local===
+Service -> Squid Proxy Server -> General
+       Transparent Proxy Settings
+           Transparent HTTP proxy = Desabilitar
+ Service -> Squid Proxy Server -> General
+        SSL Man In the Middle Filtering
+           HTTPS:/SSL Interception = Desabilitar
+
+Depois save
+
+Service -> Squid Proxy Server -> Authentication
+     Squid Authentication General Settings
+            Authentication Method = Local
+            Authentication Prompt (Mensagem que irá aparecer quando for colocado o proxy)= Por favor digite suas credenciais
+            Authentication Max User IP Addresses (Tempo para pedir o proxy novamente) = 60 (minutos)
+
+Depois save
+
+Crie uma regra bloqueando a porta 80 e a 443 em LAN net
+Coloque o proxy (O servidor é o mesmo do pfsense)
+===Trabalhando com Antivirus ClamAV===
+Service -> Squid Proxy Server -> Antivirus
+    ClamAV Anti-Virus Integration Using C-ICAP
+          Enable AV (Ativar antivirus) = Marcar
+          Client Forward Options = Send both client usename and IP info (Default)
+          Enable Manual Configuration = disable
+          Google Safe Browsing = Marcar
+          ClamAV Database Update = Every 1 hour
+          Regional ClamAV Database Update Mirror = United States
+
+Depois Save
+===Gerando Relatorio no Squid===
+ System -> Package Manager -> Available Packages -> Search term = ligthsquid
+Depois de instalado o Squid ficará em :
+ Status-> Squid Proxy Reports
+É necessário selecionar a placa loopback:
+ Services -> Squid Proxy Server -> General -> Squid General Settings -> Proxy Interface(s) -> Seleciona a Loopback e a LAN ou a placa que queira configurar o proxy
+
+== SquidGuard ==
+===Instalando o Squid===
+ System -> Package Manager -> Available Packages -> Search term = squidGuard
+
+Depois de instalado o Squid ficará em :
+ Service -> SquidGuard Proxy Filter
+===Configurando o SquidGuard===
+Ativando SquidGuard
+  Service -> SquidGuard Proxy Filter -> General settings
+           General Options
+                   Enable = Marcar
+                   Depois Apply
+            Logging options 
+                   Enable GUI log = marcar
+                   Enable log = marcar 
+                   Enable log rotation = marcar
+            Miscellaneous 
+                   Clean Advertising = Não marcar
+            Blacklist options
+                   Blacklist = marcar
+                   Blacklist URL = http://www.shallalist.de/Downloads/shallalist.tar.gz
+Depois save e Apply
+ 
+Depois vá em BlackList e faça do download da blacklist http://www.shallalist.de/Downloads/shallalist.tar.gz:
+   Service -> SquidGuard Proxy Filter -> Blacklist
+Depois vá em Apply
+
+===Trabalhando com SquidGuard===
+Configurando as ACls
+  Service -> SquidGuard Proxy Filter -> Groups ACL -> +Add
+       General Options
+                Disabled = Não marcar
+                Name = Filtro_Padrão
+                Order = ------
+                Client (Source) = 10.0.0.0/24
+                Time = none (time not defined)
+                Target Rules List = Escolha a categoria que você quer bloquear
+                Do not allow IP- Addresses in URL = Marcar
+                Redirect mode = int error page (enter error message)
+                Redirect = Link para redirecionar caso a página esteja bloqueada
+                User SafeSearch engine = marcar
+                Rewrite = non (rewrite not defined)
+                Rewrite for off-time = none (rewrite not defined)
+                Description = Regra de filtro padrão
+                log = marcar
+
+Criando as próprias categorias
+   Service -> SquidGuard Proxy Filter -> Target categories -> +Add
+        General Options
+                Name = Bloqueados
+                Order = ------
+                Domain List (sites que serão bloqueados) = ig.com.br mercadolivre.com.br
+                URL List = 
+                Regular Expression = game|mail|\.exe|\.iso
+                Redirect mode = int error page (enter error message)
+                Redirect = Link para redirecionar caso a página esteja bloqueada
+                Description = Categoria de bloqueados
+                log = marcar
+== Squid com Active Directory ==
+adicionar a linha no samba 
+ldap server require strong auth = no
