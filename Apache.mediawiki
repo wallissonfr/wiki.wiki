@@ -1,0 +1,547 @@
+==Configuração do /etc/host==
+ 127.0.0.1 localhost
+ 127.0.1.1 www.apachevm.com apachevm
+ 192.168.0.190 www.apachevm.com apachevm
+
+==Estrutura do Apache==
+Arquivos de Configuração do apache
+ /etc/apache2/
+ |-- apache2.conf
+ |-- conf-available
+ |   |-- charset.conf
+ |   |-- localized-error-pages.conf
+ |   |-- other-vhosts-access-log.conf
+ |   |-- security.conf
+ |   `-- serve-cgi-bin.conf
+ |-- conf-enabled
+ |   |-- charset.conf -> ../conf-available/charset.conf
+ |   |-- localized-error-pages.conf -> ../conf-available/localized-error-pages.conf
+ |   |-- other-vhosts-access-log.conf -> ../conf-available/other-vhosts-access-log.conf
+ |   |-- security.conf -> ../conf-available/security.conf
+ |   `-- serve-cgi-bin.conf -> ../conf-available/serve-cgi-bin.conf
+ |-- envvars
+ |-- magic
+ |-- mods-available
+ |   |-- *Vários Módulos do apache
+ |-- mods-enabled
+ |   |--  *Link simbólico com vários módulos do apache que vem do mods-available
+ |-- ports.conf
+ |-- sites-available
+ |   |-- 000-default.conf
+ |   `-- default-ssl.conf
+ `-- sites-enabled
+     `-- 000-default.conf -> ../sites-available/000-default.conf
+Arquivos onde ficam as aplicações
+  /var/www
+ `-- html
+     `-- index.html
+
+Arquivo onde fica o PID do Apache
+  /var/run/apache2/
+  `-- apache2.pid
+Arquivos onde ficam os Logs do Apache
+ 
+  /var/log/apache2/
+ |-- access.log
+ |-- error.log
+ `-- other_vhosts_access.log
+
+==Instalação==
+Para instalar o apache digite o comando abaixo
+ apt-get install apache2
+
+==Comandos==
+ apache2 -version ou /usr/sbin/apache2 -v = Verifica a versão do apache e hora que foi executado
+ apachectl -L = Exibe todas as diretivas suportada pela instalação
+ apachectl -M = Exibe todos os modulos carregados na instalação, onde static são módulos carregados  na compilação e os ''shared são executados a parte
+
+==Logs==
+===Log Level===
+Os logs no Apache por padrão vem configurando como warn
+no arquivo /etc/apache2/apache2.conf e na linha:
+ LogLevel warn
+
+ Level	Description	Example
+ emerg	Emergencies - system is unusable.	"Child cannot open lock file. Exiting"
+ alert	Action must be taken immediately.	"getpwuid: couldn't determine user name from uid"
+ crit	Critical Conditions.	"socket: Failed to get a socket, exiting child"
+ error	Error conditions.	"Premature end of script headers"
+ warn	Warning conditions.	"child process 1234 did not exit, sending another SIGHUP"
+ notice	Normal but significant condition.	"httpd: caught SIGBUS, attempting to dump core in ..."
+ info	Informational.	"Server seems busy, (you may need to increase StartServers, or Min/MaxSpareServers)..."
+ debug	Debug-level messages	"Opening config file ..." 
+
+Link da Documentação: https://httpd.apache.org/docs/2.4/en/mod/core.html
+
+===Log Format===
+{| class="wikitable"
+| scope="col" | log
+| scope="col" | Formatação
+| scope="col" | Descriação
+|-
+| 10.0.0.2
+| %h
+| Host Remoto
+|-
+| "-"
+| %l
+| Utilizado pelo identificador protocol
+|-
+| "-"
+|%u
+|Retorna o nome do usuário logado (somente mod_auth configurado)
+|-
+| "[22/Feb/2016:13:59:35 +0000]"
+| %t
+| Padrão de formato em inglês para o registro do request
+|-
+| "GET /favicon.ico HTTP/1.1"
+| %r
+| Request HTTP
+|-
+| 404
+| %s
+| Status code http
+|-
+| Status code http
+|%b
+| Quantidade de bytes do response
+|-
+| "http://localhost:8080/"
+| %{Referer}i
+| Página de origem do request
+|-
+| "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebkit/537.36
+(KHTML, like Gecko) Chrome/48.0.2564.109 Safari/537.36"
+Wudom
+| %{User-Agent}i
+| Identificação do software cliente que originou o request.
+|}
+No arquivo /etc/apache2/apache2.conf é possivel criar LogFormat conforme exemplo abaixo:
+ LogFormat "%h %t \"%r\" %>s %b \"%{User-Agent}i\" **%T/%D**" udemyformat
+
+
+===Configurando log no virtual host ===
+Exemplo abaixo de configuração de log abaixo, o  ${APACHE_LOG_DIR} é o caminho /var/log/apache2
+ <VirtualHost *:80>
+         ServerAdmin webmaster@localhost
+         DocumentRoot /var/www/html/apachevm/html/videopage
+         ServerName www.apachevm.com
+         ServerAlias www.apachevm.com
+         ServerAdmin webmaster@localhost
+         ErrorLog ${APACHE_LOG_DIR}/www.apachevm.com-error_log
+         CustomLog "|/bin/rotatelogs  ${APACHE_LOG_DIR}/www.apachevm_access_log.%d-%m-%Y-%H_%M_%S 86400" udemyformat
+         # ErrorLog ${APACHE_LOG_DIR}/error.log
+         #CustomLog ${APACHE_LOG_DIR}/access.log combined
+ </VirtualHost>
+
+O %d-%m-%Y-%H_%M_%S significa dia, mês, ano, hora, minuto e segundos respectivamente
+
+O 86400 significa que este log será gerado diáriamente
+===Configure o arquivo .conf===
+
+No arquivo /etc/apache2/sites-enabled/nomedoarquivo.conf mude para a porta da sua preferência:
+
+  # ################################# #
+  # wikiteste.pmh.com.br                #
+  # ################################# #
+ <VirtualHost *:80>
+   #nome do site
+   ServerName wikiteste.pmh.com.br
+   #Redirecionar as requisicoes http para https
+   Redirect Permanent / https://wikiteste.pmh.com.br 
+ </VirtualHost>
+
+  #Porta do site
+ <VirtualHost *:528>
+  #Nome do site 
+  ServerName  wikiteste.pmh.com.br
+  #local onde esta o site  
+  DocumentRoot /var/www/html/mediawiki
+  #ativa o  SSLEngine o
+  SSLEngine on
+  #Caminhos onde foram gerados as chaves
+  SSLCertificateFile     /etc/apache2/ssl/server.crt
+  SSLCertificateKeyFile  /etc/apache2/ssl/server.key
+  SetEnvIf User-Agent ".*MSIE.*" nokeepalive ssl-unclean-shutdown
+
+  # ==================================================
+  # Customizacao do LOG
+  # ==================================================
+  # Formato do Log DEFLATE
+  # ----------------------------------------------------
+  #LogFormat '"%r" [ Normal: %{instr}n ] - [ Compress: %{outstr}n ] - [%{ratio}n%%]' DEFLATE
+  # Localizacao do Log DEFLATE
+  # ----------------------------------------------------
+  #CustomLog /var/log/deflate.log DEFLATE
+  # Formato do Log ACESSO
+  # ----------------------------------------------------
+  LogFormat "%a %t %h \"%r\" %>s %b" combined
+  # Localizacao do Log ACESSO
+  # ---------------------------------------------------- 
+  CustomLog /var/log/wikiteste.pmh.com.br-access.log combined
+  # Localizacao do Log de Erro ACESSO
+  # ----------------------------------------------------
+  ErrorLog  /var/log/wikiteste.pmh.com.br-error.log
+ </VirtualHost>
+==Configurando portas==
+===Configure o arquivo ports.conf===
+ nano /etc/apache2/ports.conf
+Ao abri-lo estará desta forma:
+ Listen 80
+ <IfModule ssl_module>
+        Listen 443
+ </IfModule>
+
+ <IfModule mod_gnutls.c>
+        Listen 443
+ </IfModule>
+
+Adicione outro listem e o nome da porta, conforme o exemplo abaixo:
+
+ Listen 80
+ Listen 528
+ <IfModule ssl_module>
+        Listen 443
+ </IfModule>
+
+ <IfModule mod_gnutls.c>
+        Listen 443
+ </IfModule>
+
+Restart o apache e teste
+
+/etc/init.d/apache2 restart
+
+==Monitoria==
+===Ativando server-status no Apache===
+Antes de configurarmos a parte gráfica, vamos abordar como fazer isso via terminal usando o Apachectl.
+
+Apachectl foi criado para ajudar SysAdmins a verificar a saúde de seus servers web com Apache. 
+Para funcionar o módulo mod_status deve estar instalado e ativado em seu server e será necessário 
+instalar um navegador Web de linha de comando como elinks ou lynx, neste exemplo usaremos o lynx.
+
+Instalar o Lynx
+ apt-get install lynx -y
+após finalizada a instalação o mesmo já pode ser utilizado com o comando abaixo:
+ apachectl status
+E agora vamos ver como verificar isso via interface gráfica de seu navegador web, 
+para isso precisaremos mexer na configuração mod_status do apache.
+ nano /etc/apache2/mods-enabled/status.conf
+Configure da seguinte forma: 
+ <Location /server-status>
+ SetHandler server-status
+ #Require local
+ #Require ip xxx.xxx.xxx.xxx
+ </Location>
+Dê um reload no apache
+ systemctl reload apache2
+Pronto, finalizamos a configuração e já podemos testar o acesso web utilizando 
+ http://seu-ip/server-status
+Mais informações: 
+ https://ironlinux.com.br/ativando-server-status-no-apache-debian-9/
+===Instalação do GoAccess===
+Adicione repositório e as chaves:
+ echo "deb http://deb.goaccess.io/ $(lsb_release -cs) main" | sudo tee -a /etc/apt/sources.list.d/goaccess.list
+ 
+ wget -O - https://deb.goaccess.io/gnugpg.key | sudo apt-key --keyring /etc/apt/trusted.gpg.d/goaccess.gpg add -
+
+Depois atualize :
+ apt-get update
+E instale 
+ apt-get install goaccess
+Acesse o log e
+ goaccess /var/log/apache2/access.log
+Escolha a primeira opção e irá começar a analise.
+
+Mais informações:
+ https://ubunlog.com/pt/goaccess-instala-esta-aplicacion-analisis-ubuntu-20-04/
+
+==Segurança==
+===Ocultando informações do apache===
+No arquivo  /etc/apache2/conf-enabled/security.conf edite os seguintes arquivos
+ ServerTokens Prod
+ ServerSignature Off
+Isso irá ocultar a versão do apache
+===Negar e liberar acesso a diretório===
+Para negar a liberação basta entrar no diretório /etc/apache2/sites-enabled/www.apachevm.com.conf
+  #Bloqueia o acesso diretorio /var/www/html/apachevm/html/videopage/admin/
+  <Directory "/var/www/html/apachevm/html/videopage/admin/">
+   Order allow,deny
+   Deny from all
+  </Directory>
+Para liberar acesso a alguma arquivo basta adicionar o arquivo Files, conforme exemplo:
+  #Bloqueia o acesso diretorio /var/www/html/apachevm/html/videopage/admin/
+  <Directory "/var/www/html/apachevm/html/videopage/admin/">
+    Order allow,deny
+    Deny from all
+  #Libera apenas o arquivo liberado.txt
+   <Files "liberado.txt">
+    Allow from all
+   </Files>
+  </Directory>
+===Ocultar versão do php===
+No arquivo nano /etc/php/*/apache2/php.ini
+alter o parâmetro para off conforme exemplo:
+ expose_php = Off
+==Configurando Certificado SSL==
+===Dependências===
+ apt-get install openssl
+===Gerando as chaves===
+Gerando a Chave Privada
+ openssl genrsa -out ca.key 2048
+Gerando o Certificado enviado para a CA, o Certificado Request
+ openssl req -new -key ca.key -out ca.csr
+Vai aparece um outro campo para preencher conforme exemplo 
+ Country Name (2 letter code) [AU]:BR
+ State or Province Name (full name) [Some-State]:DF
+ Locality Name (eg, city) []:BRASILIA
+ Organization Name (eg, company) [Internet Widgits Pty Ltd]:APACHE VM
+ Organizational Unit Name (eg, section) []:TI
+ Common Name (e.g. server FQDN or YOUR name) []:www.apachevm.com
+ Email Address []:wallissonfs@gmail.com
+ Please enter the following 'extra' attributes
+ to be sent with your certificate request
+ A challenge password []:102030
+ An optional company name []:
+Simulando a geração de um Certificado
+ openssl x509 -req -days 365 -in ca.csr -signkey ca.key -out ca.crt
+===Copie os certificados===
+Copie os certificados para as seguintes pastas
+ cp ca.key /etc/ssl/private/
+ cp ca.crt /etc/ssl/certs/
+
+===Ativando o modulo ssl===
+ a2enmod ssl
+===Configurando o arquivo ===
+
+  #Ativando o certifcado 
+  SSLEngine on
+  #Caminhos onde foram gerados as chaves
+  SSLCertificateFile     /etc/ssl/certs/ca.crt
+  SSLCertificateKeyFile  /etc/ssl/private/ca.key
+ #Deixando do SSL forte configuração forte
+        SSLProtocol         all -SSLv3 -TLSv1 -TLSv1.1
+        SSLCipherSuite ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20- 
+ POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128- 
+ SHA256:ECDHE-RSA-AES128-SHA256
+
+        SSLHonorCipherOrder on
+        SSLCompression      off
+        SSLSessionTickets   off
+
+OBS, o arquivo SSLCipherSuite tem que ficar na mesma linha
+Referencia da configuração forte
+
+==Modulos==
+===Redirecionamento com mod rewrite===
+Para redirecionar basta adicionar a linha no /etc/apache2/sites-enabled/www.apachevm.com.conf
+ RewriteEngine On
+ RewriteCond %{HTTPS} off
+ RewriteRule ^ https://www.apachevm.com%{REQUEST_URI}
+E ativar o modulo rewite
+ a2enmod rewrite
+Para verificar se as configurações estão corretas 
+ apachectl configtest
+=== Uso do mod_rewrite para redicionar html para php===
+Para redirecionar basta adicionar a linha no /etc/apache2/sites-enabled/www.apachevm.com-443.conf 
+        #Redirecionar html para php
+        RewriteEngine on
+        RewriteRule blog-single\.html blog-single.php [NC,R=301]
+=== Mod Substitute rescreve suas páginas===
+Para redirecionar basta adicionar a linha no /etc/apache2/sites-enabled/www.apachevm.com-443.conf 
+Ativar o modulo 
+ a2enmod substitute
+Configurando o arquivo
+  AddOutputFilterByType SUBSTITUTE text/html
+  Substitute "s|http:|https:|"
+===Configurando o mod_deflate - aumente a velocidade de suas páginas web===
+Para redirecionar basta adicionar a linha no /etc/apache2/sites-enabled/www.apachevm.com-443.conf 
+ 
+ <IfModule mod deflate.c>
+ SetOutput Filter DEFLATE
+ AddOutput FilterByType DEFLATE text/plain
+ AddOutput FilterByType DEFLATE text/xml
+ AddOutput FilterByType DEFLATE application/xhtml+xml
+ AddOutput FilterByType DEFLATE text/css
+ AddOutput FilterByType DEFLATE application/xml
+ AddOutputFilterByType DEFLATE image/svg+xml
+ AddOutput FilterByType DEFLATE application/rss+xml
+ AddOutput FilterByType DEFLATE application/atom+xml
+ AddOutput FilterByType DEFLATE application/x-javascript
+ AddOutput FilterByType DEFLATE text/html
+ Set EnvIfNoCase Request_URI \.(?:gif jpeg png) no-gzip dont-vary
+ Set EnvifNoCase Request_URI \.(?:exe|t7gz|zip)$ no-gzip dont-vary
+ Set EnvIfNoCase Request_URI \.avi$ no-gzip dont-vary
+ Set EnvIfNoCase Request_URI V.mov$ no-gzip dont-vary
+ Set EnvI fNoCase Request_URI 1.mp3$ no-gzip dont-vary
+ SetEnvIfNoCase Request_URI 1.mp4$ no-gzip dont-vary
+ </IfModule>
+ </VirtualHost>
+
+==Teste de carga==
+===Apache ab Apache Bench===
+Para realizar teste de carga utilize o comando
+ ab -n 10000 -c 500 https://www.apachevm.com/
+O parâmetros representam
+ -n 10000 = Representa o número de requisições, no caso 10000 requisições.
+ -c 500 = Representa o número de concorrências, ou seja, requisições simultâneas
+
+==Configuração Final==
+===Arquivo /etc/apache2/sites-enabled/www.apachevm.com-443.conf===
+
+ <VirtualHost *:443>
+         ServerAdmin webmaster@localhost
+         DocumentRoot /var/www/html/apachevm/html/videopage
+         ServerName www.apachevm.com
+         ServerAlias www.apachevm.com
+         ServerAdmin webmaster@localhost
+         #Ativando o certifcado 
+         SSLEngine on
+         #Caminhos onde foram gerados as chaves
+         SSLCertificateFile     /etc/ssl/certs/ca.crt
+         SSLCertificateKeyFile  /etc/ssl/private/ca.key
+         #Deixando do SSL forte configuraÃ§Ã£o forte
+         SSLProtocol         all -SSLv3 -TLSv1 -TLSv1.1
+         SSLCipherSuite ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20- 
+ POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128- 
+ SHA256:ECDHE-RSA-AES128-SHA256
+         SSLHonorCipherOrder on
+         SSLCompression      off
+         SSLSessionTickets   off
+         #Logs
+         ErrorLog ${APACHE_LOG_DIR}/www.apachevm_ssl.com-error_log
+         CustomLog "|/bin/rotatelogs  ${APACHE_LOG_DIR}/www.apachevm_ssl.access_log.%d-%m-%Y-%H_%M_%S 86400" udemyformat
+         #apontato o erro 404 para um arquivo
+         ErrorDocument 404 /404.html
+         #Bloqueia o acesso diretorio /var/www/html/apachevm/html/videopage/admin/
+         <Directory "/var/www/html/apachevm/html/videopage/admin/">
+           Order allow,deny
+           Deny from all
+           #Libera apenas o arquivo liberado.txt
+           <Files "liberado.txt">
+              Allow from all
+           </Files>
+         </Directory>
+        #Redirecionar html para php
+         RewriteEngine on
+         RewriteRule blog-single\.html blog-single.php [NC,R=301]
+        #Mod Substitute rescreve suas pÃ¡ginas 
+         AddOutputFilterByType SUBSTITUTE text/html
+         Substitute "s|http:|https:|"
+        #Configurando o mod_deflate - aumente a velocidade de suas pÃ¡ginas web         
+        <IfModule mod deflate.c>
+        SetOutput Filter DEFLATE
+          AddOutput FilterByType DEFLATE text/plain
+          AddOutput FilterByType DEFLATE text/xml
+          AddOutput FilterByType DEFLATE application/xhtml+xml
+          AddOutput FilterByType DEFLATE text/css
+          AddOutput FilterByType DEFLATE application/xml
+          AddOutputFilterByType DEFLATE image/svg+xml
+          AddOutput FilterByType DEFLATE application/rss+xml
+          AddOutput FilterByType DEFLATE application/atom+xml
+          AddOutput FilterByType DEFLATE application/x-javascript
+          AddOutput FilterByType DEFLATE text/html
+          Set EnvIfNoCase Request_URI \.(?:gif jpeg png) no-gzip dont-vary 
+          Set EnvifNoCase Request_URI \.(?:exe|t7gz|zip)$ no-gzip dont-vary
+          Set EnvIfNoCase Request_URI \.avi$ no-gzip dont-vary
+          Set EnvIfNoCase Request_URI V.mov$ no-gzip dont-vary
+          Set EnvI fNoCase Request_URI 1.mp3$ no-gzip dont-vary
+          SetEnvIfNoCase Request_URI 1.mp4$ no-gzip dont-vary
+       </IfModule>
+ </VirtualHost>
+===Arquivo /etc/apache2/sites-enabled/www.apachevm.com.conf===
+ <VirtualHost *:80>
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html/apachevm/html/videopage
+        ServerName www.apachevm.com
+     	ServerAlias www.apachevm.com
+        ServerAdmin webmaster@localhost
+        ErrorLog ${APACHE_LOG_DIR}/www.apachevm.com-error_log
+        CustomLog "|/bin/rotatelogs  ${APACHE_LOG_DIR}/www.apachevm_access_log.%d-%m-%Y-%H_%M_%S 86400" udemyformat
+        ErrorDocument 404 /404.html
+        #Bloqueia o acesso diretorio /var/www/html/apachevm/html/videopage/admin/
+        <Directory "/var/www/html/apachevm/html/videopage/admin/">
+        Order allow,deny
+        Deny from all
+        #Libera apenas o arquivo liberado.txt
+        <Files "liberado.txt">
+           Allow from all
+        </Files>
+        
+        </Directory>
+        RewriteEngine On
+        RewriteCond %{HTTPS} off
+        RewriteRule ^ https://www.apachevm.com%{REQUEST_URI}
+===Arquivos  /etc/apache2/conf-enabled/security.conf===
+ #
+ # Disable access to the entire file system except for the directories that
+ # are explicitly allowed later.
+ #
+ # This currently breaks the configurations that come with some web application
+ # Debian packages.
+ #
+ #<Directory />
+ #   AllowOverride None
+ #   Require all denied
+ #</Directory>
+ #
+ #
+ # Changing the following options will not really affect the security of the
+ # server, but might make attacks slightly more difficult in some cases.
+ #
+ #
+ # ServerTokens
+ # This directive configures what you return as the Server HTTP response
+ # Header. The default is 'Full' which sends information about the OS-Type
+ # and compiled in modules.
+ # Set to one of:  Full | OS | Minimal | Minor | Major | Prod
+ # where Full conveys the most information, and Prod the least.
+ #ServerTokens Minimal
+  ServerTokens Prod
+ #ServerTokens OS
+ #ServerTokens Full
+ #
+ #
+ # Optionally add a line containing the server version and virtual host
+ # name to server-generated pages (internal error documents, FTP directory
+ # listings, mod_status and mod_info output etc., but not CGI generated
+ # documents or custom error documents).
+ # Set to "EMail" to also include a mailto: link to the ServerAdmin.
+ # Set to one of:  On | Off | EMail
+ #ServerSignature Off
+  ServerSignature Off
+ #
+ #
+ # Allow TRACE method
+ #
+ # Set to "extended" to also reflect the request body (only for testing and
+ # diagnostic purposes).
+ #
+ # Set to one of:  On | Off | extended
+  TraceEnable Off
+ #TraceEnable On
+ #
+ #
+ # Forbid access to version control directories
+ #
+ # If you use version control systems in your document root, you should
+ # probably deny access to their directories. For example, for subversion:
+ #
+ #<DirectoryMatch "/\.svn">
+ #   Require all denied
+ #</DirectoryMatch>
+ #
+ #
+ # Setting this header will prevent MSIE from interpreting files as something
+ # else than declared by the content type in the HTTP headers.
+ # Requires mod_headers to be enabled.
+ #
+ #Header set X-Content-Type-Options: "nosniff" 
+ #
+ #
+ # Setting this header will prevent other sites from embedding pages from this
+ # site as frames. This defends against clickjacking attacks.
+ # Requires mod_headers to be enabled.
+ #
+ #Header set X-Frame-Options: "sameorigin"
