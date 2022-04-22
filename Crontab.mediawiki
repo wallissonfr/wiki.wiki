@@ -1,0 +1,32 @@
+===Configurando o Script===
+Crie um pasta dentro de etc '''mkdir -p /etc/rotinas''' depois entre na pasta '''rotinas''' e crie um arquivo com o nome do processo que vai ser finalizado, '''nano matar_psi.sh''' e copie os dados abaixo:
+ #!/bin/sh
+
+ LISTA="/tmp/kill.process"
+ ps aux | grep '''psi''' | grep -v '''"matar_psi"''' | grep -v color | grep -v "grep" | awk '{print $2}' > $LISTA
+
+ for KILL in $(cat $LISTA)
+ do
+ echo "$KILL"
+ kill -9 $KILL
+ done
+
+Caso queira mudar o nome do processo é só mudar o nome
+
+===Configurando o Crontab===
+
+Digite '''crontab -e''' para editar é copie os arquivos abaixo
+
+ ##################################################
+ # * * * * *  comando
+ # | | | | |_ ss = dia_da_semana(0-6) - 0 = domingo
+ # | | | |___ MM = mes(1-12)
+ # | | |_____ dd = dia(1-31)
+ # | |_______ hh = hora(0-23)
+ # |_________ mm = minuto(0-59)
+ ##################################################
+
+ ## MATAR PSI
+ 05 18 * * * sh /etc/rotinas/matar_psi.sh
+
+O * corresponde a qualquer um, neste caso será todos os dias, meses e os dias da semana
