@@ -1,0 +1,199 @@
+==Instalacao==
+Certifique-se de que não existe nenhuma versão antiga instalada removendo-a
+    apt-get remove docker docker-engine docker.io containerd runc
+Atualize o repositório
+ apt-get update && upgrade
+Instale pacotes necessários
+ apt-get install apt-transport-https ca-certificates curl gnupg-agent software-properties-common -y
+Adicione a chave oficial do Docker
+ curl -fsSL https://download.docker.com/linux/debian/gpg | apt-key add -
+Verifique se a chave foi adicionada
+ apt-key fingerprint 0EBFCD88
+Adicione o repositório do Docker
+ add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/debian $(lsb_release -cs) stable"
+Instale o Docker
+ comando antigo apt-get install docker-ce docker-ce-cli containerd.io -y
+ comando novo apt install docker.io docker docker-compose
+Verifique se o Docker foi corretamente instalado executando no terminal
+ docker version
+Vamos adicionar o nosso usuário ao grupo do docker
+ usermod -aG docker $USER
+ newgrp docker
+
+OBS: Por quê fizemos isso?
+
+        Fizemos isso porque caso contrário só poderíamos executar o docker como superusuário, sudo ou root.
+	Não queremos isso. Queremos que nosso usuário comum possa executar o Docker. 
+        Por isso adicionamos nosso usuário ao grupo docker.
+        Quando o docker é executado, ele procura por um grupo com seu nome no sistema e dá permissão de uso aos
+        usuários que fazem parte deste grupo.
+        OBS: O segundo comando é 'uma gambiarra' que adiciona o nosso usuário a um grupo 'virtual' que demos
+        o nome de docker para evitar que tenhamos que reiniciar o computador.
+Testar a instalação executando o Hello World no terminal
+ docker run hello-world
+
+== Comandos ==
+ docker --version = Exibe a versão do docker
+ docker run ubuntu = Cria um contêiner a partir da imagem
+ docker --help = Exibe uma lista com todos os comandos
+ docker container ls = Exibe todos os contêineres
+ docker container --help = Exibe todos os comandos do contêineres
+ docker ps = Exibe todos os contêineres em execução 
+ docker ps -a = Exibe todos os contêineres inclusive os que não estão em execução
+ docker container start  3cd35ba5e30e = Start o contêiner com a identificação 3cd35ba5e30e
+ docker container stop  3cd35ba5e30e = Para o contêiner com a identificação 3cd35ba5e30e
+ docker pull postgres = Baixa a ultima versão do contêiner postgres
+ docker pull postgres:13.1 = Baixa a versão 13.1 do contêiner postgres
+ docker image ls = Exibe todas as imagens baixadas
+ docker image rm c5ec7353d87d  = Deleta a imagems de id c5ec7353d87d
+ docker image inspect 407cece1abff = Exibe vários detalhes da imagem de id 407cece1abff
+ docker image tag postgres:13.1  guniversity-postgres = Cria uma tag (alias) da imagem postgress:13.1 com o alias guniversity-postgres
+ docker image rm d1165f221234 -f = Força a parada do conteiner em execução e exclui a imagem
+ docker rm ee1c375c87a4 1643e380f151 -f  = Remove os processos dos contêiners em execução
+ docker pull postgres:13.1-alpine = É uma imagem Alpine , pequena, rápida e segura
+ docker logs -f nomedocontainer = Verifica o  log
+
+==Docker e Volumes==
+=== Baixar NGINX e Espelhar porta===
+
+ docker run -d -e NGINX_ENTRYPOINT_QUITE_LOGS=1 nginx:1.19.8-alpine
+ 
+ docker run -d -p 8080:80 nginx:1.19.8-alpine
+
+Para acessar digite http://ip:8080
+
+=== Executando o SO alpine===
+ docker run --name linux_alpine --rm -i -t alpine:3.12.1 sh
+
+=== Criando Volume no Docker ===
+ docker run -v "var/www" --name servidor_web -d -e NGINX_ENTRYPOINT_QUIET=1 nginx:1.19.8-alpine
+ docker exec -it servidor_web sh
+
+=== Montando volumes no Docker ===
+ docker run --name "servidor_web" -d -p 8080:80 -e NGINX_ENTRYPOINT_QUIET_LOGS=1 -v "/home/wallisson/Downloads/secao06:/usr/share/nginx/html" nginx:1.19.8-alpine
+ docker exec -it servidor_web sh
+==Dockerfile==
+===Criando Dockefile ===
+Criando uma imagem dockerfile
+ docker build -f Dockerfile -t wallissonfs/servidor_web:v1 .
+Para verificar se a imagem foi criada
+ docker image ls
+Subir a imagem criada
+===Exemplo de Docker File MediaWiki ===
+====Banco de Dados====
+Nome do dockefile bd.dockerfile
+ FROM mariadb:10.5.9
+ LABEL maintainer="Wallisson <wallissonfs@gmail.com>"
+ ENV MYSQL_ALLOW_EMPTY_PASSWORD=true
+ ENV MYSQL_USER=wiki
+ ENV MYSQL_PASSWORD=102030
+ ENV MYSQL_DATABASE=wikidb
+ COPY banco75.sql /docker-entrypoint-initdb.d/
+ COPY script_sql.sh /docker-entrypoint-initdb.d/
+ RUN cd /docker-entrypoint-initdb.d sh script_sql.sh
+ EXPOSE 3306
+
+comando para executar docker build -f bd.dockerfile -t wallissonfs/bdmediawiki:v1 .
+
+====MediaWiki====
+Nome do dockefile wiki.dockerfile
+ FROM mediawiki:1.35.1
+ LABEL maintainer="Wallisson <wallissonfs@gmail.com>"
+ COPY LocalSettings.php /var/www/html
+ EXPOSE 80
+
+comando para executar docker build -f wiki.dockerfile -t wallissonfs/frontend.mediawiki:v1 .
+
+==Publicando uma imagem no DockerHub==
+Fazendo o login 
+ docker login --username=wallissonfs
+Depois pedirá a senha
+
+Para enviar digite o seguinte comando;
+ docker image push wallissonfs/servidor_web:v1
+
+ wallissonfs/servidor_web = nome do repositorio
+ v1 = tag
+
+Para baixar a imagem 
+ docker pull wallissonfs/servidor_web:v1
+Para executar
+ docker run --name "servidor_web" -d -p 8080:80 wallissonfs/servidor_web:v1
+
+==Redes no Docker==
+===Comandos de redes===
+ docker network ls = Exibe toda as redes no docker
+ docker run --net none --rm alpine:3.12.1 sh -c "ifconfig = Cria um contêiner docker com a rede none
+ docker run --net host --rm alpine:3.12.1 sh -c "ifconfig" = Cria uma rede host, com os mesmo dados da hospedeira
+ docker network inspect bridge = Inspeciona a rede brigde
+ docker network create --driver bridge outra_faixa = Cria uma nova rede bridge chamada de outra faixa
+ docker network connect bridge container_3_bridge_nova_faixa  = Ativa a comunicação  do container_3_bridge_nova_faixa com outras faixas de ip
+ docker network disconnect bridge container_3_bridge_nova_faixa = Desativa a comunicação  do container_3_bridge_nova_faixa com outras faixas de ip
+
+===Conetando projeto python com o banco postgres===
+ docker build -f pgfusion.dockerfile -t wallissonfs/pgfusion:v1 .
+
+ docker build -f fusion.dockerfile -t wallissonfs/fusion:v1
+
+ docker run --name "pgfusion" -d wallissonfs/pgfusion:v1
+
+ docker exec -it pgfusion ifconfig
+
+ docker run --name "fusion" -d -p 8080:8000 wallissonfs/fusion:v1
+
+
+ docker build -f wiki.dockerfile  -t wallissonfs/minhawiki:v1 . = gerar um dockerfile
+
+==Docker Compose==
+===instalacao===
+ curl -L "https://github.com/docker/compose/releases/download/1.28.5/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+ chmod +x /usr/local/bin/docker-compose
+ ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+ docker-compose --version
+===Atualizacao===
+ docker-compose migrate-to-labels
+ docker container rm -f -v myapp_web_1 myapp_db_1 ...
+
+===Desinstalacao===
+ rm /usr/local/bin/docker-compose
+
+===Comandos===
+ docker-compose build
+
+ docker-compose up -d
+  
+ docker-compose up -d
+  
+ docker-compose up --build
+
+ docker-compose down
+
+===Exemplo Docker Compose MediaWiki===
+
+ version: '3.8'
+ services:
+   mediawiki:
+     image: mediawiki:1.35.1
+     container_name: mediawikiwfs
+     restart: always
+     ports:
+       - 80:80
+     links:
+       - database
+     volumes:
+       - /projetowfs/www.mediawiki.com.br/mediawiki:/var/www/html/images
+   database:
+     image: mariadb:10.5.9
+     container_name: mariadbwfs
+     restart: always
+     ports:
+       - 3306:3306
+     volumes:
+       - /projetowfs/www.mediawiki.com.br/mariadb:/var/lib/mysql
+     environment:
+       MYSQL_DATABASE: wikidb
+       MYSQL_USER: wiki
+       MYSQL_PASSWORD: 102030
+       MYSQL_ROOT_PASSWORD: 102030
+
+comando para executar: docker-compose up -d
