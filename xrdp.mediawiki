@@ -1,0 +1,20 @@
+==Instalação e Configuração==
+Instale o xrdp
+ sudo apt install xrdp
+Adicione o grupo xrpd no grupo ssl-cert 
+ sudo adduser xrdp ssl-cert
+Depois configure adicione as seguintes linhas no arquivo '''nano /etc/xrdp/startwm.sh'''
+ unset DBUS_SESSION_BUS_ADDRESS
+ unset XDG_RUNTIME_DIR
+
+Ficará desta forma:
+ 
+ fi
+
+ if test -r /etc/profile; then
+         . /etc/profile
+ fi
+ unset DBUS_SESSION_BUS_ADDRESS
+ unset XDG_RUNTIME_DIR
+ test -x /etc/X11/Xsession && exec /etc/X11/Xsession
+ exec /bin/sh /etc/X11/Xsession
