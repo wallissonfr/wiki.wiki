@@ -1,0 +1,50 @@
+==Expressoes Wireshark==
+===Operadores===
+ Igual: eq ou ==
+ Não igual: ne ou !=
+ Maior que: gt or >
+ Menor que: lt or <
+ Maior ou igual: ge ou >=
+ Menor ou igual: le ou <=
+ E lógico: and ou &&
+ Ou lógico: or ou ||
+ Ou exclusivo: xor or ^^
+ Não lógico (negação): not ou !
+
+===Filtrando por MAC Andress===
+Todos os quadros Ethernet que contenham o endereço físico 00:22:64:7e:1a:3a
+ eth.addr==D8-9C-67-01-57-DF
+Todos os quadros Ethernet que contenham o endereço físico ff:ff:ff:ff:ff:ff como destino
+ eth.dst== D8-9C-67-01-57-DF
+===Filtrando por Protocolo===
+Pacotes TCP com a porta 80
+ tcp.port==80
+Pacotes TCP com a porta de destino 23
+ tcp.dstport==23
+Pacotes TCP com a porta de origem 2222
+ tcp.srcport==2222
+Verificar conexões via http
+ ip.addr = = 10.206.112.69 && http
+Verificar conexões via http que nãoseja o ip marcado
+ ip.addr != 10.206.112.69 && http
+Verificar a saída de ICMP
+ ip.src = = 10.206.112.69 && icmp
+Verifica qualquer pacote de ICMP
+ ip.src && icmp
+Verifica tudo relacionado ao uol.com.br
+ tcp contains “uol.com.br”
+Verifica o acesso aos dois endereços de destino
+ ip.dst = = 200.221.2.45 or ip.dst = = 186.192.90.5
+Pacotes TCP maiores ou iguais a 100 Bytes
+ tcp.len >= 100
+Pacotes TCP com a flag SYN ativada
+ tcp.flags.syn==1
+Pacotes TCP com a flag SYN ativada e a flag ACK desativada
+ tcp.flags.syn==1 and tcp.flags.ack==0
+Pacotes TCP com a flag RESET ativada
+ tcp.flags.reset == 1
+===Filtrando arquivos SMB===
+Filtra os arquivos smb no ip destino
+ smb2 && ip.dst==10.1.70.27
+===Autenticação HTTP===
+ http
