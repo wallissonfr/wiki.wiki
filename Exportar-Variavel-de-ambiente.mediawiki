@@ -1,0 +1,2 @@
+Para exportar variavel de ambiente utilize o seguinte comando:
+ export PATH="/sbin:/usr/sbin:/bin:/usr/bin:/usr/local/bin:/usr/local/sbin:/usr/games"
