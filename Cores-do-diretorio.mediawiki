@@ -1,0 +1,5 @@
+==Tutorial==
+Entre no arquivo nano /etc/profile e copie nas primeiras linhas o conteúdo abaixo
+
+ alias ls='ls --color=auto'
+ alias grep='grep --color=auto'
