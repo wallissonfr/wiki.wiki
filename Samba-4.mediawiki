@@ -1,0 +1,1104 @@
+==Instalacao==
+===Dados do Servidor SMB===
+ Nome do host : smb
+ O IP do servidor será: 172.16.1.5
+ O nome endereço será: smb.empresax.br
+
+===Hostname===
+ Caminho nano /etc/hostname
+ Nome: smb
+
+===Arquivo Host===
+ 127.0.0.1	localhost
+ ipdamáquina	smb.empresax.br	smb
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 172.16.1.5
+ netmask 24
+ network 172.16.1.0 
+ gateway 172.16.1.1
+
+===Teste DNS no Servidor SMB ===
+Comando utilizado:
+ host smb.empresax.br
+Resposta:
+ smb.empresax.br has address 172.16.1.5
+
+===Dependencias===
+ apt install acl attr autoconf bind9utils bison build-essential \
+ debhelper dnsutils docbook-xml docbook-xsl flex gdb libjansson-dev krb5-user libacl1-dev \
+ libaio-dev libarchive-dev libattr1-dev libblkid-dev libbsd-dev libcap-dev libcups2-dev \
+ libgnutls28-dev libgpgme-dev libjson-perl libldap2-dev libncurses5-dev libpam0g-dev \
+ libparse-yapp-perl libpopt-dev libreadline-dev nettle-dev perl perl-modules pkg-config \
+ python-all-dev python-crypto python-dbg python-dev python-dnspython python3-dnspython \
+ python-gpg python3-gpg python-markdown python3-markdown python3-dev xsltproc \
+ zlib1g-dev liblmdb-dev lmdb-utils libtasn1-bin
+
+===Configuracao /etc/fstab===
+ Abra o fstab no caminho nano /etc/fstab e adicione os seguintes arquivos:
+ # <file system> <mount point>   <type>  <options>       <dump>  <pass>
+ # / was on /dev/sda1 during installation
+ UUID=6066709e-6065-4661-bc5d-583947c9ac62 /               ext4    errors=remount-ro,acl,user_xattr,barrier=1 0       1
+ # /home was on /dev/sda5 during installation
+ UUID=908d391b-a5f1-49c7-9f33-0a1d5eea9e13 /home           ext4    defaults,acl,user_xattr,barrier=1        0       2
+ # swap was on /dev/sda6 during installation
+ UUID=1d6118b4-8322-49ac-aea5-c13f83cec4b2 none            swap    sw              0       0
+ /dev/sr0        /media/cdrom0   udf,iso9660 user,noauto     0       0
+
+Teste se as configurações estão corretas com os comandos:
+ mount -o remount /
+ mount -o remount /home
+Se não retornar nenhum valor é porque está correto.
+
+
+Crie um arquivo como na descrição abaixo
+ touch test.txt
+E faça o seguinte teste:
+ setfattr -n user.test -v test test.txt
+Se o comando não retornou nada é porque está correto
+
+Faça o mesmo teste com o comando abaixo:
+ setfattr -n security.test -v test2 test.txt
+Verifique se a configuração foi aplicada com o comando abaixo
+ getfattr -d test.txt
+O retorno tem que está conforme o exemplo abaixo
+ # file: test.txt
+ user.test="test"
+
+E do mesmo jeito com este comando:
+ getfattr -n security.test -d test.txt
+E esse será o retorno
+ # file: test.txt
+ security.test="test2"
+
+===Download do Samba 4 ===
+Faça o download no caminho cd /usr/src com o comando:
+ wget https://download.samba.org/pub/samba/samba-latest.tar.gz
+Após baixar descompacte com o comando:
+ tar xfv samba-latest.tar.gz
+Após isso entre na pasta que foi extraida cd samba...  e depois faça uma varredura no sistema para saber se o sistema tem todas as dependências para instalar o samba
+ ./configure --enable-debug --enable-selftest --with-systemd
+Depois de concluído ele irá apresenta a seguinte mensagem "configure" finished successfully
+Agora compile o software com o comando:
+ make
+Quando terminar irá aparecer a seguinte frase "build" finished successfully 
+Depois instale  com o comando:
+ make install
+
+==Configuracao==
+===Variavel de Ambiente===
+Entre no diretório nano /root/.bashrc  e coloque a seguinte linha;
+ export PATH=$PATH:/usr/local/samba/sbin:/usr/local/samba/bin
+Depois de salvar então digite o comando no terminal:
+  export PATH=$PATH:/usr/local/samba/sbin:/usr/local/samba/bin
+
+===Provisionar samba como controlador de dominio===
+Utilize o comando:
+ samba-tool domain provision --server-role=dc --use-rfc2307 --dns-backend=SAMBA_INTERNAL \
+ --realm=EMPRESAX.BR --domain=EMPRESAX --adminpass=Pa$$w0rd --option="interfaces=lo enp0s3" \
+ --option="bind interfaces only=yes"
+
+--server-role = Indica o que o samba será na rede
+
+--use-rfc2307 = Habilita a compatilibilidade com o NIS (Network Information Service)
+
+--dns-backend = Permite utilizar as opções de dns interno do samba e dns externo
+
+--realm = Insere o sufixo que que será utilizado em toda as máquinas do dominio
+
+--domain = Insere o nome de dominio NETBIOS
+ 
+--adminpass = Senha do administrador do samba4
+
+--option = Define em quais serão as interfaces de rede que o samba utilizará
+
+--option = Define que as ligações serão somente com aquelas interfaces
+
+Se no final gerar o o SIF é porque deu tudo certo: 
+ DOMAIN SID:            S-1-5-21-2485154322-4248278274-980709543
+
+Caso ocorra algum erro apaga o arquivo smb.conf com o seguinte comando:
+ rm /usr/local/samba/etc/smb.conf
+Depois inicialize o samba com o comando:
+ samba
+Para verificar a versão utilize:
+ samba -V
+Para verificar a versão do utilize:
+ smbclient --version
+
+===Alterar o DNS===
+Deve ser alterada para ela mesma no caminho nano /etc/resolv.conf
+ domain empresax.br
+ search empresax.br
+ nameserver 127.0.0.1
+Abra o arquivo  nano /usr/local/samba/etc/smb.conf e adicione o dns:
+ # Global parameters
+ [global]
+        bind interfaces only = Yes
+        dns forwarder = 172.16.1.2
+        interfaces = lo enp0s3
+        netbios name = SMB
+        realm = EMPRESAX.BR
+        server role = active directory domain controller
+        workgroup = EMPRESAX
+        idmap_ldb:use rfc2307 = yes
+        allow dns updates = nonsecure and secure
+
+ [sysvol]
+        path = /usr/local/samba/var/locks/sysvol
+        read only = No
+
+ [netlogon]
+         path = /usr/local/samba/var/locks/sysvol/empresax.br/scripts
+         read only = No
+
+Depois verifique se o arquivo está OK com o comando:
+ testparm
+
+Verifica se o dns está funcionando, utilize o comando
+ host -t SRV _ldap._tcp.empresax.br
+O resultado sera:
+_ldap._tcp.empresax.br has SRV record 0 100 389 smb.empresax.br.
+
+Verifica se o kerberos está funcionando, utilize o comando:
+ host -t SRV _kerberos._udp.empresax.br
+O resultado sera:
+_kerberos._udp.empresax.br has SRV record 0 100 88 smb.empresax.br.
+
+Outro teste 
+host -t A smb.empresax.br
+O resultado:
+smb.empresax.br has address 172.16.1.5
+
+===Configurando Systemd===
+Crie um arquivo no diretório nano /etc/systemd/system/samba4.service
+ [Unit]
+ Description=Samba Active Diretory Domain Controler
+ After=network.target remote-fs.target nss-lookup.target 
+ 
+ [Service]
+ Type=forking
+ ExecStart=/usr/local/samba/sbin/samba -D
+ PIDFile=/usr/local/samba/var/run/samba.pid
+
+ [Install]
+ WantedBy=multi-user.target
+
+Salve e faça um reload com o comando:
+ systemctl daemon-reload 
+Habilite o samba4 na inicialização do sistema com o comando
+ systemctl enable samba4
+O resultado gerado será: 
+ Created symlink /etc/systemd/system/multi-user.target.wants/samba4.service → /etc/systemd/system/samba4.service.
+
+Depois Restart o samba4:
+ systemctl restart samba4
+Depois pare o serviço :
+ systemctl stop samba4
+E veja se realmente ele parou com o comando:
+ ps aux | grep samba
+Depois restart novamente e veja se os processos voltaram
+
+===Alterando a senha de Administrador===
+Utilize o comando:
+ samba-tool user setpassword Administrator 
+E coloque a nova senha
+Teste da senha com o comando: 
+ smbclient //localhost/netlogon -UAdministrator%'suasenha' -c 'ls'
+Ele terá que retonar a seguinte mensagem
+  .                                   D        0  Wed May  6 13:39:43 2020
+  ..                                  D        0  Wed May  6 13:39:51 2020
+
+             7622824 blocks of size 1024. 4111948 blocks available
+===Configuracao do servidor NTP===
+Instale o ntp:
+ apt install ntp
+Mude as permissões de acesso:
+ chown root:ntp /var/lib/samba/ntp_signd
+E depois 
+ chmod 750 /var/lib/samba/ntp_signd
+
+Ambra o arquivo /etc/ntp.conf e no final da linha adicione:
+
+ #######################
+ #### Relogio Local#####
+ #######################
+ server 127.127.1.0
+ fugde 127.127.1.0 stratum 10
+
+ ntpsigndsocket /var/lib/samba/ntp_signd
+ restrict default mssntp
+ disable monitor
+
+Restarte o serviço e posteriormente verifique o status se está correto
+ systemctl restart ntp.service 
+ systemctl status  ntp.service
+Para verificar as consultas ntp utilize o comando:
+ ntpq -p
+
+===Configuracao do kerberos===
+Basta criar um link simbolico
+ ln -sf /usr/local/samba/share/setup/krb5.conf /etc/krb5.conf
+Altere o arquivo nano /etc/krb5.conf para abaixo colocando o nome do dominio conforme exemplo:
+ [libdefaults]
+        default_realm = EMPRESAX.BR
+        dns_lookup_realm = false
+        dns_lookup_kdc = true
+Utilize o comando e digite a senha:
+ kinit administrator
+O resultado será:
+ Password for administrator@EMPRESAX.BR: 
+ Warning: Your password will expire in 41 days on qua 17 jun 2020 16:39:13 -03
+
+===Script de DNS===
+Esse script verifica como está o DNS:
+ #!/bin/sh
+
+ ## INFORME O SEU DOMINIO ABAIXO ##
+ DOMAIN="empresax.br" 
+
+ ping -c3 $DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 1/8 .......: OK"
+ else
+ echo "Teste DNS 1/8 .......: Falhou"
+ fi
+ ##################
+ ping -c3 smb.$DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 2/8 .......: OK"
+ else
+ echo "Teste DNS 2/8 .......: Falhou"
+ fi
+ ##################
+ ping -c3 smb  > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 3/8 .......: OK"
+ else
+ echo "Teste DNS 3/8 .......: Falhou"
+ fi
+ ##################
+ dig $DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 4/8 .......: OK"
+ else
+ echo "Teste DNS 4/8 .......: Falhou"
+ fi
+ ##################
+ host -t A $DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 5/8 .......: OK"
+ else
+ echo "Teste DNS 5/8 .......: Falhou"
+ fi
+ ##################
+ host -t A smb.$DOMAIN > /dev/null
+ if [ $? -eq 0 ] 
+ then
+ echo "Teste DNS 6/8 .......: OK"
+ else
+ echo "Teste DNS 6/8 .......: Falhou"
+ fi
+ ##################
+ host -t SRV _kerberos._udp.$DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 7/8 .......: OK"
+ else
+ echo "Teste DNS 7/8 .......: Falhou"
+ fi
+ ##################
+ host -t SRV _ldap._tcp.$DOMAIN > /dev/null
+ if [ $? -eq 0 ]
+ then
+ echo "Teste DNS 8/8 .......: OK"
+ else
+ echo "Teste DNS 8/8 .......: Falhou"
+ fi
+
+==Inserindo Debian no Dominio==
+===Arquivo /etc/hosts===
+ 127.0.0.1 localhost
+ 127.0.0.1 nomedamaquina
+ 127.0.0.1 nomedamaquina.empresax.br
+
+===Dependencias===
+ apt install krb5-user krb5-config winbind samba samba-common smbclient \
+ cifs-utils libpam-krb5 libpam-winbind libnss-winbind ntp
+
+===Configurando NTP===
+
+Abra o arquivo /etc/ntp.conf e comente as linhas abaixo com # nas pools e depois adicione os server e restrict
+	
+ # pool 0.debian.pool.ntp.org iburst
+ # pool 1.debian.pool.ntp.org iburst
+ # pool 2.debian.pool.ntp.org iburst
+ # pool 3.debian.pool.ntp.org iburst
+		
+ server 172.16.1.5
+ restrict 172.16.1.5
+
+Reinicie o serviço ntp systemctl restart ntp
+
+===Configuração do Kerberos e do Samba===
+Crie um arquivo no diretório nano /etc/krb5.conf
+ [logging]
+        Default = FILE:/var/log/krb.log
+ [libdefaults]
+        ticket_lifetime = 24000
+        clock-skew = 300
+        default_realm = EMPRESAX.BR
+        dns_lookup_realm = true
+        dns_lookup_kdc = true
+ [realms]
+       EMPRESAX.BR = {
+          kdc = smb.empresax.br
+          admin_server = smb.empresax.br
+          default_domain = empresax.br
+   }
+ [domain_realm]
+        .empresax.br = EMPRESAX.BR
+        empresax.br = EMPRESAX.BR
+ [login]
+    krb4_convert = true
+    krb4_get_tickets = true
+
+
+Depois digite: 
+ kinit administrator 
+E digite a senha
+ klist = Exibe a validade do ticket
+
+E crie outro arquivo no diretório nano /etc/samba/smb.conf
+ [global]
+        workgroup = EMPRESAX
+        server string = Client
+        netbios name = Client
+        realm = EMPRESAX.BR
+        log file = /var/log/samba/log.%m
+        os level = 2
+        preferred master = no
+        max log size = 50
+        debug level = 1
+
+ ### Autentication ###
+
+        security = ads
+        encrypt passwords = yes
+        allow trusted domains = yes
+	
+        winbind uid = 10000-20000
+        winbind gid = 10000-20000
+        winbind enum users = yes
+        winbind enum groups = yes
+        winbind use default domain = yes
+        winbind refresh tickets = yes
+        template shell = /bin/bash
+        template homedir = /home/%D/%U
+        client use spnego = yes
+        domain master = no
+
+Tente restartar o serviço: 
+ systemctl restart winbind.service
+ systemctl restart smbd.service
+caso não funcione mude a linha de:
+  security = ads
+para
+ security = user
+Depois restart o serviço e vá novamente no arquivo security = user e mude agora para security = ads restart o serviço
+  systemctl restart smbd
+Digite depois:
+ net ads join -U administrator 
+Após isso digite a senha.
+Para fazer o teste e ver se ocorreu tudo bem digite:
+ net ads testjoin
+O resultado será:
+ Join is OK
+Depois restart o serviço do winbind
+ systemctl restart winbind.service
+
+
+Para realizar testes utilize o comando
+ wbinfo -t
+O retorno será 
+ checking the trust secret for domain EMPRESAX via RPC calls succeeded
+ 
+ wbinfo -g = Exibe os grupos existentes dentro do samba
+ wbinfo -u = Exibe os usuários dentro do samba
+
+Entre no arquivo nano /etc/nsswitch.conf
+em passwd  e group adicione:
+ passwd:    files systemd winbind
+ group:     files systemd winbind
+
+
+Entre no arquivo nano /etc/pam.d/commom-session adicione a linha em negrito:
+  session required    pam_unix.so
+  session required pam_mkhomedir.so umask=0022 skel=/etc/skel 
+  session optional                 pam_winbind.so
+  session optional    pam_systemd.so
+Depoi reinicie o sistema e faça o teste
+
+==Servidor de Arquivos==
+===Criando as pastas===
+Crie as pastas:
+ mkdir /empresax
+ mkdir /empresax/usuarios
+ mkdir /empresax/compartilhamentos
+ mkdir /empresax/compartilhamentos/setores
+ mkdir /empresax/compartilhamentos/sistemas
+ mkdir /empresax/compartilhamentos/publico
+ mkdir /empresax/compartilhamentos/setores/vendas
+ mkdir /empresax/compartilhamentos/setores/compras
+ mkdir /empresax/compartilhamentos/setores/diretoria
+ mkdir /empresax/compartilhamentos/setores/informatica
+
+Coloque as permissões na pasta:
+ chmod -R 775 /empresax/*
+ chgrp -R users /empresax/*
+
+===Configurando e testando os compartilhamentos===
+Abra o arquivo  nano /usr/local/samba/etc/smb.conf e adicione depois da ultima linha os arquivos
+
+ [Setores]
+       comment = Compartilhamento de setores
+       path = /empresax/compartilhamentos/setores
+       read only = No
+ [Publico]
+       comment = Compartilhamento publico
+       path = /empresax/compartilhamentos/publico
+       read only = No
+ [Sistemas]
+      comment = Compartilhamento de sistemas
+      path = /empresax/compartilhamentos/sistemas
+      read only = No
+
+
+Para fazer o teste se funcione digite 
+ testparm
+O resultado será:
+ Loaded services file OK.
+ Server role: ROLE_ACTIVE_DIRECTORY_DC
+Depois aplique as configurações no samba
+ smbcontrol all reload-config
+Depois teste os diretórios com o caminho do netbios name neste caso
+ \\smb
+
+===Criando OU, Usuarios e  Grupos===
+No windows digite dsa.msc:
+ Crie uma OU(Unidade organizacional), com o botão direito em cima de  
+  empresax.br -> Novo -> Nome = Matriz
+Dentro da Matriz criada crie duas OU, com os nome de Usuarios e Grupos
+ Matriz -> Novo -> Usuario -> Usuarios
+ Matriz -> Novo -> Usuario -> Grupos
+Depois crie os Usuarios dentro da OU Usuarios
+ Usuarios -> Novo -> Usuario -> user.vendas
+ Usuarios -> Novo -> Usuario -> user.compras
+ Usuarios -> Novo -> Usuario -> user.ti
+ Usuarios -> Novo -> Usuario -> user.diretoria
+Depois crie os Grupos dentro da OU Grupos
+ Grupos -> Novo -> Grupo -> M-Diretoria
+ Grupos -> Novo -> Grupo -> M-Compras
+ Grupos -> Novo -> Grupo -> M-Vendas
+ Grupos -> Novo -> Grupo -> M-Informatica
+
+===Adicionando os Usuarios dentro dos Grupos===
+ Para adicionar o usuario no grupo basta:
+ 
+ Matriz -> Usuarios -> user.vendas -> Adicionar a um Grupo... -> M-Vendas
+ Matriz -> Usuarios -> user.compras -> Adicionar a um Grupo... -> M-Compras
+ Matriz -> Usuarios -> user.ti -> Adicionar a um Grupo... -> M-Informatica
+ Matriz -> Usuarios -> user.diretoria -> Adicionar a um Grupo... -> M-Diretoria
+
+===Modificando Segurança no \\SMB ===
+Vá na pasta compartilhada \\SMB e vá na pasta:
+ Setores -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Remover-> Aplicar-> Sim-> OK
+
+Depois abra a pasta Setores e na pasta compras faça o seguinte procedimento:
+ Compras -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Remover-> Administrator -> Remover-> Domain User ->   Remover->  Adicionar->  Domain Admins-> Verificar Nomes -> OK -> Acionar Controle total para Domain Admins->   Aplicar-> Adicionar-> M-Compras->OK-> Acionar Controle total para M-Compras->  Aplicar-> OK-> OK
+
+Depois abra a pasta Setores e na pasta diretoria faça o seguinte procedimento:
+ diretoria -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Remover-> Administrator -> Remover-> Domain User ->   Remover->  Adicionar->  Domain Admins-> Verificar Nomes -> OK -> Acionar Controle total para Domain Admins->   Aplicar-> Adicionar-> M-Diretoria->OK-> Acionar Controle total para M-Diretoria->  Aplicar-> OK-> OK
+
+Depois abra a pasta Setores e na pasta informatica faça o seguinte procedimento:
+ informatica -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Remover-> Administrator -> Remover-> Domain User ->   Remover->  Adicionar->  Domain Admins-> Verificar Nomes -> OK -> Acionar Controle total para Domain Admins->   Aplicar-> Adicionar-> M-Informatica->OK-> Acionar Controle total para M-Informatica ->  Aplicar-> OK-> OK
+
+Depois abra a pasta Setores e na pasta vendas faça o seguinte procedimento:
+ vendas -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Remover-> Administrator -> Remover-> Domain User ->   Remover->  Adicionar->  Domain Admins-> Verificar Nomes -> OK -> Acionar Controle total para Domain Admins->   Aplicar-> Adicionar-> M-Vendas->OK-> Acionar Controle total para M-Vendas->  Aplicar-> OK-> OK
+
+Depois abra vá na pasta Publico
+ Publico -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Adicione Controle total para a pasta->  Aplicar-> SIM-> OK-> OK
+
+Depois abra vá na pasta Publico
+ Publico -> Botão direito do mouse -> Propriedades -> Segurança -> Editar -> Todos -> Adicione Controle total para a pasta->  Aplicar-> SIM-> OK-> OK
+
+Depois abra vá na pasta Sistemas
+ Sistemas -> Botão direito do mouse -> Propriedades -> Segurança -> Administrator -> Editar -> Todos -> Remover-> Domain Users -> Adicione Ler & Executar->  Aplicar-> SIM->  Adicionar -> Domain Admins -> Verificar nomes -> OK -> Adicione Controle Total -> Aplicar -> Adicionar-> M-Informatica -> Verificar Nomes ->OK ->  Adicione Controle Total ->  Aplicar -> OK -> OK
+
+===Mapeando Pasta automaticamento para o usuário===
+Abra o arquivo nano /usr/local/samba/etc/smb.conf e adicione depois da ultima linha os arquivos 
+ [Home]
+      path = /empresax/usuarios
+      browseable = no
+      create mask = 0700
+      directory mask = 0700
+      read only = No
+Depois aplique as configurações no samba
+ smbcontrol all reload-config
+
+No dsa.exe vá em:
+ Perfil do Usuário -> Botão direito do mouse -> Propriedades -> Perfil -> Editar -> Selecione a Letra -> Selecione o caminho ex.:\\smb\home\user.diretoria-> Aplicar-> OK
+===Verificar a Complexidade da Senha===
+ samba-tool domain passwordsettings show = Exibe todos os paramentros da complexidade de senha
+ samba-tool domain passwordsettings set --complexity=off = Desabilita o complexidade da senha
+ samba-tool domain passwordsettings set --min-pwd-length=0  = Desabilita o comprimento da senha
+ samba-tool domain passwordsettings set --min-pwd-age=0  = Senha expirar
+ samba-tool domain passwordsettings set --max-pwd-age=5  = Senha expirar
+ samba-tool user setexpiry usuario --days=10  = A senha do usuário expirar em 10 dias
+==Ativar a Lixeira no Samba 4==
+===Criando a pasta Recycle===
+Crie a pasta dentro do diretório Empresax: 
+ mkdir Recycle
+Dẽ a permissão a pasta
+ chmod 777 Recycle
+Depois vá no caminho nano /usr/local/samba/etc/smb.conf e adicione dentro da variável [global] :
+
+ 
+ #Lixeira
+ ##vfs é um modulo que contem o objeto recycle ##
+        vfs objects = recycle
+        recycle:facility = LOCAL1
+        recycle:priority = NOTICE
+ ##Tamanho maximo que o arquivo poder ficar na lixeira ##  
+        recycle:maxsize = 0
+ ##Permissões do diretório e subdiretório##
+        recycle:directory_mode = 0744
+        recycle: subdir_mode = 0744
+ ## Quando apagar o arquivo irá a pasta completa recursivamente ##
+        recycle:keeptree = true
+ ## Quando o arquivo é apagado a data será do dia em que o arquivo foi apagado ##
+        recycle:touch = true
+ ## Se um arquivo for apagado com o mesmo nome, ele gerará outro arquivo com o nome + copy##
+        recycle:versions = true
+ ##Repositório onde ficará a Lixeira##
+        recycle:repository = /empresax/Recycle/%U
+ ##Extensão que arquivos que não irão para a lixeira ##
+        recycle:exclude = *.tmp, *.log, *.exe
+ ## Nome de diretórios que não irão para a lixeira ##
+        recycle:exclude_dir = tmp, temp, cache
+        create mask = 0744
+        directory mask = 0744
+
+
+
+
+Depois faça o teste com o comando:
+ testparm
+Faça o reload do arquivo:
+ smbcontrol all reload-config
+
+===Compartilhar a lixeira com os Usuarios===
+Abra o arquivo nano /usr/local/samba/etc/smb.conf coloque na ultima linha a seguinte descrição :
+ [Lixeira]
+        path = /empresax/Recycle/%U
+        browseable = no 
+        writeable = yes
+==Organizar as Unidades Organizacionais==
+
+==LDAP ACCOUNT MANAGER==
+===Dependencias===
+ apt install apache2 libapache2-mod-php javascript-common
+===Baixando e instalando===
+ wget http://prdownloads.sourceforge.net/lam/ldap-account-manager_7.2-1_all.deb
+Caso queira a ultima versão use o link:
+ https://www.ldap-account-manager.org/lamcms/releases
+Depois installe:
+ dpkg -i ldap-account-manager_7.2-1_all.deb
+O sistema pedirá outras dependências execute o comando:
+ apt -f install
+Depois execute novamente  
+ dpkg -i ldap-account-manager_7.2-1_all.deb
+===Acessando o LDAP ACCOUNT MANAGER===
+Depois de instalando acesse com o ip navegador conforme exemplo:
+ http://ipdaondefoiinstalando/lam
+Acesso o caminho
+ LAM configuration -> Edit server profiles -> Manage Server Profile
+
+===Profile management [Matriz]===
+ Add profile
+   Profile name = SMB_Matriz
+   Profile password = 123456
+   Reenter password = 123456
+   Template  = windows_samba4
+
+Depois de acionar clique em Add, se pedir a senha mestra é lam
+
+===General settings [Matriz]===
+Server settings
+ Server Address = ldap://localhost:389
+ Activate TLS = no
+ Tree suffix = dc=empresax,dc=cbr
+
+Security settings
+ Login metho = Fixed list
+ List of valid users = cn=Administrator,cn=users,dc=empresax,dc=br
+
+Profile password
+ New password = 123456
+ Reenter password = 123456
+
+===Account types===
+ Users
+ LDAP suffix: ou=Matriz,dc=empresax,dc=br
+ Groups
+ LDAP suffix: ou=Matriz,dc=empresax,dc=br
+ Hosts
+  LDAP suffix: CN=Computers,dc=empresax,dc=br
+
+===Modules===
+ Users
+ Windows (windowsUser)(*)
+ Unix(posixAccount)
+ Shadow(shadowAccount)
+ Groups
+  Windows (windowsGroup)(*)
+ Unix(windowsPosixGroup)
+
+===Moduel settings===
+ Domains = empresax.br
+
+Depois salve as informações
+===Erro ao logar realizando ajustes [Matriz]===
+Ao tentar locar vai aparecer o seguinte erro 
+ LDAP error, server says: 
+  (8)Strong(er) authentication requiered
+
+Vá em nano /usr/local/samba/etc/smb.conf e adicione na sessão [global]
+ ldap server require strong auth = no
+
+Depois restart o servidor e tente novamente:
+ systemctl restart samba4.service
+
+===Configuracao dos perfis de acesso às OU [Matriz]===
+É necessário fazer ajustes em todos os grupos:
+ Grupos->Escolha um grupo-> Editar-> Unix-> Adicionar uma extensão UNIX-> Salvar
+Depois vá no usuário, escolha um usuário em editar. Escolha a extensão UNIX e faça os seguintes ajustes:
+ Unix-> Adicionar uma extensão UNIX
+Digite o diretório Home
+ //empresax/usuarios/$user
+Depois digite em Salvar
+
+===Configuracao para o usuário fazer autenticacao no LAM [Matriz]===
+  Configuração LAM->Editar perfis de servidores-> Digite a senha
+Depois que entrar altere o usuário administrator em:Configurações de Segurança
+ cn=user.ti,ou=ti,ou=Matriz,dc=empresax,dc=br
+
+
+
+
+===Profile management [Filial]===
+ Add profile
+   Profile name = SMB_Filial
+   Profile password = 123456
+   Reenter password = 123456
+   Template  = windows_samba4
+
+Depois de acionar clique em Add, se pedir a senha mestra é lam
+
+===General settings [Filial]===
+Server settings
+ Server Address = ldap://localhost:389
+ Activate TLS = no
+ Tree suffix = dc=empresax,dc=cbr
+
+Security settings
+ Login metho = Fixed list
+ List of valid users = cn=Administrator,cn=users,dc=empresax,dc=br
+
+Profile password
+ New password = 123456
+ Reenter password = 123456
+
+===Account types===
+ Users
+ LDAP suffix: ou=Filial,dc=empresax,dc=br
+ Groups
+ LDAP suffix: ou=Filial,dc=empresax,dc=br
+ Hosts
+  LDAP suffix: CN=Computers,dc=empresax,dc=br
+
+===Modules===
+ Users
+ Windows (windowsUser)(*)
+ Unix(posixAccount)
+ Shadow(shadowAccount)
+ Groups
+  Windows (windowsGroup)(*)
+ Unix(windowsPosixGroup)
+
+===Moduel settings===
+ Domains = empresax.br
+
+Depois salve as informações
+===Erro ao logar realizando ajustes [Filial]===
+Ao tentar locar vai aparecer o seguinte erro 
+ LDAP error, server says: 
+  (8)Strong(er) authentication requiered
+
+Vá em nano /usr/local/samba/etc/smb.conf e adicione na sessão [global]
+ ldap server require strong auth = no
+
+Depois restart o servidor e tente novamente:
+ systemctl restart samba4.service
+
+===Configuracao dos perfis de acesso às OU [Filial]===
+É necessário fazer ajustes em todos os grupos:
+ Grupos->Escolha um grupo-> Editar-> Unix-> Adicionar uma extensão UNIX-> Salvar
+Depois vá no usuário, escolha um usuário em editar. Escolha a extensão UNIX e faça os seguintes ajustes:
+ Unix-> Adicionar uma extensão UNIX
+Digite o diretório Home
+ //empresax/usuarios/$user
+Depois digite em Salvar
+
+===Configuracao para o usuário fazer autenticacao no LAM [Filial]===
+  Configuração LAM->Editar perfis de servidores-> Digite a senha
+Depois que entrar altere o usuário administrator em:Configurações de Segurança
+ cn=wallissonsilva,ou=ti,ou=Filial,dc=empresax,dc=br
+==Controlador de Domínio Adicional==
+===Dados do Servidor WEB===
+ Nome do host : smb-slave
+ O IP do servidor será: 172.16.1.5
+ O nome endereço WEB será: smb.empresax.br
+
+===Hostname===
+ Caminho nano /etc/hostname
+ Nome: smb-slave
+
+===Arquivo Host===
+ 127.0.0.1	localhost
+ 127.0.1.1	smb-slave.empresax.br	smb-slave
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 172.16.1.6
+ netmask 24
+ network 172.16.1.0 
+ gateway 172.16.1.1
+
+ #Configuracao de IPv6
+ iface enp0s3 inet6 static
+ address 2001:db8:acad:cafe::6
+ netmask 64
+===Dependencias===
+ [https://wikiwfs.pmh.com.br/index.php/Samba4#Dependencias Dependecias]
+===Configuracao /etc/fstab===
+[https://wikiwfs.pmh.com.br/index.php/Samba4#Configuracao_.2Fetc.2Ffstap Configuracao /etc/fstab]
+===Download Samba 4===
+[https://wikiwfs.pmh.com.br/index.php/Samba4#Download_do_Samba_4 Download Samba 4]
+===Variavel de Ambiente===
+[https://wikiwfs.pmh.com.br/index.php/Samba4#Variavel_de_Ambiente Variavel de Ambiente]
+===Configuracacao do sytemd===
+[https://wikiwfs.pmh.com.br/index.php/Samba4#Configurando_Systemd Configuracacao do sytemd]
+===Configurar DNS===
+Configure o DNS apontando para o SAMBA principal
+ 172.16.1.5
+===Configurar SMB===
+Digite os seguintes comandos:
+ samba-tool domain join empresax.br DC -U"EMPRESAX\administrator" --dns-backend=SAMBA_INTERNAL
+No final vai aparecer a seguinte informação:
+ Joined domain EMPRESAX (SID S-1-5-21-1730246078-3906441653-447778164) as a DC
+Isso significa que ele fez a integração com o empresax
+===Realização dos testes de replicação entre os DC===
+Digite o seguinte comando para verificar se a replicação funcionou 
+ ldbsearch -H /usr/local/samba/private/sam.ldb '(invocationid= *)' --cross-ncs objectguid
+A saída sera (exemplo):
+ # record 1
+ dn: CN=NTDS Settings,CN=SMB,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=empresax,DC=br
+ objectGUID: e8310755-7795-416a-87ec-4ac26a9755df
+
+ # record 2
+ dn: CN=NTDS Settings,CN=SMB-SLAVE,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=empresax,DC=br
+ objectGUID: 39e6fbc5-5d00-4b83-8bf2-b6b28273284e
+
+ # returned 2 records
+ # 2 entries
+ # 0 referrals
+
+Depois faça utilize o seguinte comando, pegando o segundo número que foi gerado com o comando acima
+ host -t CNAME 39e6fbc5-5d00-4b83-8bf2-b6b28273284e._msdcs.empresax.br.
+O resultado será:
+ 39e6fbc5-5d00-4b83-8bf2-b6b28273284e._msdcs.empresax.br is an alias for SMB-SLAVE.empresax.br.
+
+Restarte o serviço o samba
+ systemctl restart samba4.service
+===Configuracao do Kerberos===
+[https://wikiwfs.pmh.com.br/index.php/Samba4#Configuracao_do_kerberos Configuracao do Kerberos]
+
+Depois para verificar se está funcionando digite o seguinte comando:
+ klist
+O exemplo de saída será:
+
+ Valid starting       Expires              Service principal
+ 21/05/2020 16:46:14  22/05/2020 02:46:14  krbtgt/EMPRESAX.BR@EMPRESAX.BR
+ renew until 22/05/2020 16:46:10
+
+===Verificando se o servidor recebeu os arquivos de replicacao===
+Utilize o comando:
+ samba-tool drs showrepl
+===Configurar no DHCP o DNS===
+ É necessário configurar o DNS secundário no DHCP
+==Instalar Samba Via Repositorio==
+===Dados do Servidor SAMBA===
+ Nome do host : samba7
+ O IP do servidor será: 192.168.90.202
+ O nome endereço será: smb.pmh.med.br
+
+===Hostname===
+ Caminho nano /etc/hostname
+ Nome: smb
+
+===Arquivo Host===
+ 127.0.0.1	localhost
+ ipdamáquina	smb.pmh.med.br smb
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 192.168.90.202
+ netmask 24
+ network 192.168.90.0 
+ gateway 192.168.90.1
+
+===Limites===
+ echo "" >> /etc/security/limits.conf
+ echo "*    - nofile 16384" >> /etc/security/limits.conf
+ echo "root - nofile 16384" >> /etc/security/limits.conf
+
+ ulimit -n 16384
+ reboot
+===Configuracao /etc/fstab===
+ Abra o fstab no caminho nano /etc/fstab e adicione os seguintes arquivos:
+ # <file system> <mount point>   <type>  <options>       <dump>  <pass>
+ # / was on /dev/sda1 during installation
+ UUID=6066709e-6065-4661-bc5d-583947c9ac62 /               ext4    errors=remount-ro,acl,user_xattr,barrier=1 0       1
+ # /home was on /dev/sda5 during installation
+ UUID=908d391b-a5f1-49c7-9f33-0a1d5eea9e13 /home           ext4    defaults,acl,user_xattr,barrier=1        0       2
+ # swap was on /dev/sda6 during installation
+ UUID=1d6118b4-8322-49ac-aea5-c13f83cec4b2 none            swap    sw              0       0
+ /dev/sr0        /media/cdrom0   udf,iso9660 user,noauto     0       0
+
+Teste se as configurações estão corretas com os comandos:
+ mount -o remount /
+ mount -o remount /home
+Se não retornar nenhum valor é porque está correto.
+
+
+Crie um arquivo como na descrição abaixo
+ touch test.txt
+E faça o seguinte teste:
+ setfattr -n user.test -v test test.txt
+Se o comando não retornou nada é porque está correto
+
+Faça o mesmo teste com o comando abaixo:
+ setfattr -n security.test -v test2 test.txt
+Verifique se a configuração foi aplicada com o comando abaixo
+ getfattr -d test.txt
+O retorno tem que está conforme o exemplo abaixo
+ # file: test.txt
+ user.test="test"
+
+E do mesmo jeito com este comando:
+ getfattr -n security.test -d test.txt
+E esse será o retorno
+ # file: test.txt
+ security.test="test2"
+
+===Dependencias===
+ apt install acl attr autoconf bind9utils bison build-essential \
+ debhelper dnsutils docbook-xml docbook-xsl flex gdb libjansson-dev krb5-user libacl1-dev \
+ libaio-dev libarchive-dev libattr1-dev libblkid-dev libbsd-dev libcap-dev libcups2-dev \
+ libgnutls28-dev libgpgme-dev libjson-perl libldap2-dev libncurses5-dev libpam0g-dev \
+ libparse-yapp-perl libpopt-dev libreadline-dev nettle-dev perl perl-modules pkg-config \
+ python-all-dev python-crypto python-dbg python-dev python-dnspython python3-dnspython \
+ python-gpg python3-gpg python-markdown python3-markdown python3-dev xsltproc \
+ zlib1g-dev liblmdb-dev lmdb-utils libtasn1-bin samba krb5-config winbind smbclient ntp
+===Configuracao de DNS ===
+Configure o domínio dentro do diretório nano /etc/resolv.conf
+ domain pmh.med.br
+ search pmh.med.br
+ nameserver ipdamáquina
+
+===Provisionar samba como controlador de dominio===
+Faça uma copia de do arquivo smb.conf
+ cp /etc/samba/smb.conf /etc/samba/smb.conf.bkp
+Depois promova o domínio utilizando os comandos abaixo:
+ samba-tool domain provision --server-role=dc --use-rfc2307 --dns-backend=SAMBA_INTERNAL \
+ --realm=PMH.MED.BR --domain=PMH --adminpass=Pa$$w0rd --option="interfaces=lo enp0s3" \
+ --option="bind interfaces only=yes"
+
+--server-role = Indica o que o samba será na rede
+
+--use-rfc2307 = Habilita a compatilibilidade com o NIS (Network Information Service)
+
+--dns-backend = Permite utilizar as opções de dns interno do samba e dns externo
+
+--realm = Insere o sufixo que que será utilizado em toda as máquinas do dominio
+
+--domain = Insere o nome de dominio NETBIOS
+ 
+--adminpass = Senha do administrador do samba4
+
+--option = Define em quais serão as interfaces de rede que o samba utilizará
+
+--option = Define que as ligações serão somente com aquelas interfaces
+
+Se no final gerar o o SIF é porque deu tudo certo: 
+ DOMAIN SID:            S-1-5-21-2485154322-4248278274-980709543
+
+Caso ocorra algum erro, apague o arquivo smb.conf com o seguinte comando:
+ rm /usr/local/samba/etc/smb.conf
+Depois inicialize o samba com o comando:
+ samba
+Para verificar a versão utilize:
+ samba -V
+Para verificar a versão do utilize:
+ smbclient --version
+
+===Configurando smb.conf===
+Entre no arquivo nano /etc/samba/smb.conf e configure o DNS;
+
+ # Global parameters
+ [global]
+         bind interfaces only = Yes
+         dns forwarder = 8.8.8.8
+         interfaces = lo ens18
+         netbios name = SAMBA7
+         realm = PMH.MED.BR
+         server role = active directory domain controller
+         workgroup = PMH
+         idmap_ldb:use rfc2307 = yes
+         allow dns updates = nonsecure and secure
+ [netlogon]
+         path = /var/lib/samba/sysvol/pmh.med.br/scripts
+         read only = No
+
+ [sysvol]
+         path = /var/lib/samba/sysvol
+         read only = No
+
+===Configurando Kerberos===
+Primeiro copie o arquivo que foi criado pelo samba
+ cp /var/lib/samba/private/krb5.conf /etc/
+Altere o arquivo que foi copiado  nano /etc/krb5.conf
+
+ [libdefaults]
+         default_realm = PMH.MED.BR
+         dns_lookup_realm = false
+         dns_lookup_kdc = true
+ [realms]
+ PMH.MED.BR  = {
+ kdc = pmh.med.br
+ default_domain = pmh.med.br
+ }
+Salve o arquivo
+
+Depois pare os serviços do samba que não devem ser rodados no DC
+ systemctl stop smbd nmbd winbind
+Desative estes serviços para que eles não iniciem no boot
+ systemctl disable smbd nmbd winbind
+Remove o script samba-ad-dc existente
+ systemctl unmask samba-ad-dc
+Inicie o Samba como DC
+ systemctl start samba-ad-dc
+Habilite o serviço para subir no Boot
+ systemctl enable samba-ad-dc
+Teste o status do Samba
+ smbclient -L localhost -U%
+===Alterando a senha de Administrador===
+Utilize o comando:
+ samba-tool user setpassword Administrator 
+E coloque a nova senha
+Teste da senha com o comando: 
+ smbclient //localhost/netlogon -UAdministrator%'suasenha' -c 'ls'
+Ele terá que retonar a seguinte mensagem
+  .                                   D        0  Wed May  6 13:39:43 2020
+  ..                                  D        0  Wed May  6 13:39:51 2020
+
+             7622824 blocks of size 1024. 4111948 blocks available
+
+===Configuracao do servidor NTP===
+Instale o ntp:
+ apt install ntp
+Mude as permissões de acesso:
+ chown root:ntp /var/lib/samba/ntp_signd/
+E depois 
+ chmod 750 /var/lib/samba/ntp_signd/
+
+Ambra o arquivo nano /etc/ntp.conf e no final da linha adicione:
+
+ #######################
+ #### Relogio Local#####
+ #######################
+ server 127.127.1.0
+ fugde 127.127.1.0 stratum 10
+
+ ntpsigndsocket /var/lib/samba/ntp_signd/
+ restrict default mssntp
+ disable monitor
+
+Restarte o serviço e posteriormente verifique o status se está correto
+ systemctl restart ntp.service 
+ systemctl status  ntp.service
+Para verificar as consultas ntp utilize o comando:
+ ntpq -p
+===Realizando testes===
+Depois verifique se o arquivo está OK com o comando:
+ testparm
+
+Verifica se o dns está funcionando, utilize o comando
+ host -t SRV _ldap._tcp.pmh.med.br
+O resultado sera:
+_ldap._tcp.pmh.med.br has SRV record 0 100 389 smb.pmh.med.br.
+
+Verifica se o kerberos está funcionando, utilize o comando:
+ host -t SRV _kerberos._udp.pmh.med.br
+O resultado sera:
+_kerberos._udp.pmh.med.br has SRV record 0 100 88 smb.pmh.med.br.
+
+Outro teste 
+ host -t A smb.pmh.med.br
+O resultado:
+ smb.pmh.med.br has address 192.168.90.200
+Utilize o comando e digite a senha:
+ kinit administrator
+O resultado será:
+ Password for administrator@PMH.MED.BR: 
+ Warning: Your password will expire in 41 days on qua 17 jun 2020 16:39:13 -03
+Por último faça o teste do script 
+ [https://wikiwfs.pmh.com.br/index.php/Samba4#Script_de_DNS Script DNS ]
