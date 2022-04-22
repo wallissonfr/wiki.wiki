@@ -1,0 +1,71 @@
+==Instalacao==
+ apt-get install nginx php7.3 php7.3-fpm php7.3-mysql mariadb-server mariadb-client
+==Comandos do Help==
+ nginx -h = é o help, exibe as opções do help
+ nginx -v = Exibe a versão do nginx
+ nginx -V = Exibe a versão e várias outras configurações
+ nginx -t = Testa as configurações do arquivo /etc/nginx/nginx.conf
+ nginx -s stop = Envia um sinal de stop para o serviço
+ systemctl start nginx = restart o serviço
+ service nginx = exibe os serviços que podem ser executados
+==Arquivo de Configuracao==
+Localização arquivo principal /etc/nginx/nginx.conf , fazer sempre o backup
+===nginx.conf===
+ nginx.conf= Arquivo Principal no qual está incluído os arquivos dentro de da chaves https : /etc/nginx/mime.types ,  /etc/nginx/conf.d/*.conf ,/etc/nginx/sites-enabled/* , e for está incluido /etc/nginx/modules-enabled/*.conf
+ pid = o pid (processo) fica localizado na pasta /run/nginx.pid
+
+  conf.d = Uma pasta vazia
+  fastcgi.conf =
+  fastcgi_params =
+  koi-win =
+  koi-utf =
+  win-utf =
+  modules-available =
+  modules-enabled =
+  proxy_params =
+  sites-available =
+  sites-enabled =
+  snippets =
+  scgi_params =
+  uwsgi_params =
+
+==Diretivas de Nucleo==
+São adicionadas no arquivo nginx.conf
+ env VARIABLE=valor;  = São as variáveis de ambiente
+ worker_processes 4; = O nginx irá utilizar 4 núcleos
+===Debug===
+ O debug do erro pode ser: info, notice, warn, error, crit alert
+Exemplo:
+ /var/log/nginx/error.log info;
+===Bloqueio===
+Para bloquear crie um arquivo com o nome:
+ lock_file regras_bloqueio;  = Digite o que você quer bloquear
+ log_not_found on; = Exibe o log dos arquivos não encontrado
+ master_process on | off = 
+ user = define o usuario que vai utilizar
+
+==Diretivas de Eventos==
+ worker_connections 1024; = Número máximo de conexões.
+ accept_mutex on | off; =
+ accept_mutex_dela 500ms; =
+ debug_connection ip/mascara;
+ multi_accept on | off;
+==Diretivas HTTP, Server e Location: Configuracao de sockets e hosts==
+===Configurações de socket===
+ listen 192.168.56.1:80 default_server; [ipv6 entre conchetes] (server)
+ listen [::]:443;
+ listen 443 ssl;
+ listen unix:/tmp/nginx.sock;
+
+ server_name localhost www.codestack.com codestack.com; (server)
+
+ server_name_in_redirect on|off; (http, server, location) default: off;
+ port_in_redirect on|off; (http, server, location) default: on;
+ tcp_nodelay on|off; (http, server, location) default: on;
+ tcp_nopush on|off; (http, server, location) default: off;
+ sendfile on|off; (http, server) default: off;
+ reset_timedout_connection on|off; (http, server, location) default: off;
+ sendfile_max_chunk  (http, server) default: 0;
+ sendfile_lowat  (http, server) default: 0;
+ server_names_hash_max_size  (http) default: 512;
+ server_names_hash_bucket_size  (http) default: 32, 64 ou 128 depende do cache do processador;
