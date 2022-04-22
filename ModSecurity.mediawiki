@@ -1,0 +1,55 @@
+==Instalação==
+Para instalar o utilize os seguintes comandos:
+ apt-get update
+ apt-get install libapache2-mod-security2
+Restarte o apache
+ systemctl restart apache2
+Veja se o Modsecurity está habilitado com o seguinte comando
+  a2query -m | grep security
+O resultado tem que ser 
+ security2 (enabled by maintainer script)
+==Configuração==
+Não existe regra de segurança configurada por padrão, 
+então você precisa habilitá-lo primeiro para fazer isso
+renomeie o arquivo de configuração do modsecurity
+digitando o comando abaixo:
+  cp /etc/modsecurity/modsecurity.conf-recommended /etc/modsecurity/modsecurity.conf
+Depois entre no arquivo:
+ nano /etc/modsecurity/modsecurity.conf
+Altere o arquivo onde o nome '''SecRuleEngine DetectionOnly''' fique 
+ SecRuleEngine on
+Salve o arquivo e reinicie o apache
+ systemctl restart apache2
+==Baixe e configure as regras==
+ O conjunto de regras padrão do ModSecurity está disponível dentro do diretório /usr/share/modsecurity-crs mas é recomendado baixar um novo conjunto de regras do GitHub da OWASP modSecurity Core Rule Set (CRS), que é o pessoal que estão sempre mantendo ossas regras atualizadas.
+Primeiro, remova as regras antigas com o seguinte comando:
+  rm -r /usr/share/modsecurity-cr/*
+Depois baixe o repositório oficial
+ git clone https://github.com/coreruleset/coreruleset.git 
+Depois copie os arquivos para a pasta abaixo
+ cd /usr/share/modsecurity-crs
+Copie o arquivo de configuração
+ cp crs-setup.conf.example crs-setup.conf
+Em seguida, você precisará habilitar este conjunto de regras na configur do apache. Você pode ativá-lo editando o arquivo /etc/apache2/mods-enabled/security2.conf:
+ nano /etc/apache2/mods-enabled/security2.conf
+Adicione as seguintes linhas acima da linha 
+ IncludeOptional /usr/share/modsecurity-crs/*.conf
+ IncludeOptional /usr/share/modsecurity-crs/rules/*.conf
+O arquivo ficará da seguinte forma:
+ <IfModule security2_module>
+      #Default Debian dir for modsecurity's persistent data
+      SecDataDir /var/cache/modsecurity
+      #Include all the *.conf files in /etc/modsecurity.  
+      #Keeping your local configuration in that directory
+      #will allow for an easy upgrade of THIS file and
+      #make your life easier
+      IncludeOptional /etc/modsecurity/*.conf
+      #Include OWASP ModSecurity CRS rules if installed
+      IncludeOptional /usr/share/modsecurity-crs/*.load
+      IncludeOptional /usr/share/modsecurity-crs/*.conf
+      IncludeOptional /usr/share/modsecurity-crs/rules/.conf
+ </IfModule>
+Salve o arquivo e habilite o modulos headers
+ a2enmod headers
+Reinicie o apache
+ systemctl restart apache2
