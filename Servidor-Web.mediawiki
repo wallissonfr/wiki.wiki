@@ -1,0 +1,119 @@
+==SERVIDOR WEB  ==
+===Dados do Servidor WEB===
+ Nome do host : www
+ O IP do servidor será: 172.16.1.4
+ O nome endereço WEB será: www.empresax.com.br
+
+===Arquivo Host===
+ 127.0.0.1	localhost
+ 127.0.1.1	www.empresax.com.br	www
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 172.16.1.4
+ netmask 24
+ network 172.16.1.0 
+ gateway 172.16.1.1
+
+ #Configuracao de IPv6
+ iface enp0s3 inet6 static
+ address 2001:db8:acad:cafe::4
+ netmask 64
+===Teste DNS no Servidor WEB ===
+Comando utilizado:
+ host www.empresax.com.br
+Resposta:
+ www.empresax.com.br has address 172.16.1.4
+ www.empresax.com.br has IPv6 address 2001:db8:acad:cafe::4
+
+===Dependencias===
+ apt-get install apache2
+
+===Comandos===
+ a2dissite 000-Default = Desabilita o site default do apache Depois execute o seguinte comando:
+ 
+ systemctl reload apache2.service
+
+ a2ensite empresax.com.br = Habilita o site
+===Criando arquivo .conf ===
+ Crie um arquivo no diretório /etc/apache2/sites-available/empresax.com.br.conf e coloque os arquivos abaixo:
+
+<VirtualHost *:80>
+        ServerAdmin webmaster@empresax.com.br
+        ServerName empresax.com.br
+        ServerAlias www.empresax.com.br
+        DocumentRoot /var/www/empresax.com.br/public_html
+        ErrorLog /var/log/apache2/error-empresax.com.br.log
+        CustomLog /var/log/apache2/access.log combined
+        
+	SSLEngine on
+	SSLCertificateFile /etc/apache2/ssl/empresax.com.br.crt
+	SSLCertificateKeyFile /etc/apache2/ssl/empresax.com.br.key
+
+        <Directory "/var/www/empresax.com.br">
+                Order allow,deny
+                Allow from all
+        </Directory>
+ </VirtualHost>
+
+===Criando a Pasta de arquivos e dando as permissoes ===
+
+Crie uma pasta com o seguinte comando:
+ mkdir -p /var/www/empresax.com.br/public_html
+
+Dê as permissoes 
+
+ chown -R www-data:www-data /var/www/empresax.com.br
+
+===Criando a Pasta de arquivos e dando as permissoes ===
+
+Crie uma pasta com o seguinte comando:
+ mkdir -p /var/www/empresax.com.br/public_html
+
+Dê as permissoes 
+
+ chown -R www-data:www-data /var/www/empresax.com.br/
+
+Copie Alguma arquivo WEB para a pasta /var/www/empresax.com.br/public_html/
+
+===Verificando se a sintaxe está correta===
+ apachectl configteste = Verifica se a sitaxe está correta
+Se estiver tudo certo restarte o apache
+ systemctl restart apache2.service
+
+===Ativando UTF-8===
+Para ativar o UTF-8 basta ir no seguinte arquivo nano /etc/apache2/conf-available/charset.conf e remover o # da linha:
+ AddDefaultCharset UTF-8 
+Salve o arquivo e restart o apache
+
+ systemctl restart apache2.service
+
+===Certificado autoassinado===
+ mkdir /home/wallisson/public_html
+ chmod 771 /home/wallisson
+ chmod 755 /home/wallisson/public_html/
+ a2enmod userdir
+Copie os arquivos no diretório home/wallisson/public_html/
+
+Dê as permissões
+ chown -R wallisson:wallisson /home/wallisson/public_html/
+  
+ empresax.com.br/~wallisson ou empresax.com.br/~wallisson
+
+
+===Criando o certificado===
+Baixe o openssl
+ apt install openssl
+
+ mkdir /etc/apache2/ssl
+
+ openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/apache2/ssl/empresax.com.br.key -out /etc/apache2/ssl/empresax.com.br.crt
+
+ a2enmod ssl
