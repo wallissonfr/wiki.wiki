@@ -1,0 +1,12 @@
+==Instalação==
+Para instalar o rancher single node primeiro instale o docker.
+Depois utilize o seguinte comando:
+
+ docker run -d --restart=unless-stopped --privileged -p 80:80 -p 443:443 --name rancher-server -v /opt/rancher:/var/lib/rancher rancher/rancher:v2.6.1
+
+Altere o arquivo 
+ nano /etc/default/grub
+Adicione a linha:
+ GRUB_CMDLINE_LINUX_DEFAULT="systemd.unified_cgroup_hierarchy=0"
+Depois atualize o grub:
+ update-grub
