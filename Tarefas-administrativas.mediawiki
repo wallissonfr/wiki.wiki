@@ -1,0 +1,55 @@
+==Gerenciamento de Usuarios de Grupos ==
+
+===adduser===
+adduser alissa = cria o(a) usuário(a) alissa
+É um script que cria o usuário e pede senha e outros detalhes
+
+===useradd===
+
+    -c = comentário : Comentário ou Nome Completo do Usuário
+    -d = diretório : Diretório padrão do usuário
+    -s = shell : Shell padrão que será utilizado pelo usuário após seu login
+    -m = : Força a criação do diretório padrão
+    -g = grupo : Define o grupo padrão do usuário
+    -G = grupo1, grupo2 : Define o(s) grupo(s) adicionais do usuário
+    -u = UID : Define o ID do usuário
+    -e = data : Define uma data de expiração para a conta
+===passwd===
+passwd joao = Muda a senha do joao
+===usermod===
+
+    -c = comentário : Comentário ou Nome Completo do Usuário
+    -d = diretório : Diretório padrão do usuário
+    -s = shell : Shell padrão que será utilizado pelo usuário após seu login
+    -g = grupo : Altera o grupo padrão do usuário
+    -G = grupo1, grupo2 : Define o(s) grupo(s) adicionais do usuário
+    -u = UID : Altera o ID do usuário
+    -l = Login : Altera um novo nome do login, mantendo o mesmo UID
+    -L = Trava (lock) a conta. O usuário não consegue logar e nenhuma mensagem de erro é retornada. No arquivo /etc/shadow haverá um símbolo de ! no início do campo referente à senha.
+    -U = Destrava a conta.
+    -e = data : Define uma data de expiração para a conta
+
+===userdel===
+
+    -r = Além das definições do usuário, remove também o diretório home correspondente
+
+===groupadd===
+
+    -g = GID : Define o ID do grupo
+
+===groupmod===
+
+    -g = GID : Altera o ID do grupo
+    -n = grupo : Altera o nome do grupo
+
+===chage===
+
+    -l = Lista as definições atuais
+    -d = DATA : Define forçadamente a data da última mudança de senha. -d0 força a expiração da senha
+    -E = DATA : Define a data de expiração da conta
+    -I = dias : Define o número de dias entre a data da expiração da senha e a desativação da conta
+    -m = dias : Número mínimo de dias entre as trocas de senha
+    -M = dias : Máximo de dias para a alteração de senha. Ou validade da senha.
+    -W = dias : Define a partir de quantos dias antes da expiração da senha o usuário receberá avisos
+===id===
+  id = exibe os dados do usuário, ex: uid=1000(wallisson) gid=1000(wallisson) groups=1000(wallisson),24(cdrom),25(floppy),29(audio),30(dip),44(video),46(plugdev),109(netdev),112(docker)
