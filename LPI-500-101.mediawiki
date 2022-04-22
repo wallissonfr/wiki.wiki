@@ -1,0 +1,1480 @@
+=Arquitetura do Sistema=
+==Informações sobre dispositivos de Hardware==
+ cat /proc/interrupts = Exibe os IRQs da CPU
+ cat /proc/ioports = Endereços de I/O (E/S)
+ cat /proc/dma = Endereços DMA
+
+ lspci = Exibe os dispositivos conectados na placa pci
+ lspci -s “00:01:1” -v = Verifica os detalhes do dispositivos
+ lsusb  = Exibe os detalhes do perifericos USB
+ lspci -s “00:01:1” -v = verifica os detalhes do dispositivos usb
+
+==Módulos==
+
+São os drivers do linux os arquivos têm a extensões .ko , localizadas no local /lib/modules/pastadokernel/ eles são carregados conforme a necessidade.
+ 
+ lsmod = lista os módulos carregados pelo linux, os módulos podem ter dependências. Eles carregam as informações do  /lib/modules/pastadokernel
+ 
+ modinfo nomedomodulo = Exibe as informações do módulo
+ 
+ rmmod nomedomodulo = Remove os módulos carregados
+ 
+ insmod caminhodomodulo.ko = Carrega o módulo no sistema, mas não carrega as depêndencias
+ 
+ modprobe nomedomodlulo = Carrega o módulo no sistema incluindo as suas dependências que necessitam para funcionar
+  
+ modprobe -r nomedomodlulo = remove o módulo no sistema incluindo as suas dependências
+
+O /lib/modprobe.d são onde os módulos são carregados pelo sistema, ou seja, não é necessário modificá-lo. Neste caso para o usuário é aconselhável modificar no /etc/modprobe.d
+
+== O Processo de Boot == 
+===dmesg===
+ dmesg ou cat /var/log/messages = Exibe as informações do boot e de outros outros logs do sistema
+
+===journalctl=== 
+ journalctl = Exibe as informações do boot, processos, serviços entre outros
+ journalctl -b = Exibe todas as informações do boot
+ journalctl -k = Exibe informações do boot do kernel
+===Alterar os RunLevels, Shutdown e Reboot -SysV/init===
+{| class="wikitable"
+|-
+! ID !! Descrição
+|-
+| 0 || Desligamento
+|- 
+| 1,  s, S || Sigle user / Usuário único
+|-
+| 2 || Multiusuário (sem rede)
+|-
+| 3 || Multiusuário(com rede)
+|-
+| 4 || Multiusuário(definido pelo usuário)
+|-
+| 5 || Multiusuário(com rede e gráfico)
+|-
+| 6 || Reinicialização
+|}
+
+Os Runlevels ficam nos diretórios /etc/ e começam com rc1.d que é o runlevel 1 e assim sucessivamente
+===runlevel===
+ runlevel = Exibe o runlevel anterior que estava e o runlevel atual
+===init ou telinit===
+ init 1 ou telinit 1 = Vai para o runlevel 1
+===systemctl===
+ systemctl list-units = Lista todas as unidades e exibe se estão carregas e se estão prontas e ativas para serem utilizadas
+ systemctl reboot = Reinicia a máquina
+ systemctl poweroff = Desliga a máquina
+ systemctl status nomedoservico = Exibe o status do processo
+ systemctl start nomedoservico = Inicia o processo 
+ systemctl stop nomedoservico = Para o processo
+ systemctl restart nomedoservico = Reinicia o processo
+ systemctl is-enabled nomedoservico = Verifica se o serviço está habilitado
+ systemctl enable nomedoservico = Habilita o serviço
+ systemctl disable nomedoservico = Desabilita  o serviço
+ systemctl list-unit --type=moount = ==Informações sobre dispositivos de Hardware==
+ cat /proc/interrupts = Exibe os IRQs da CPU
+ cat /proc/ioports = Endereços de I/O (E/S)
+ cat /proc/dma = Endereços DMA
+
+ lspci = Exibe os dispositivos conectados na placa pci
+ lspci -s “00:01:1” -v = Verifica os detalhes do dispositivos
+ lsusb  = Exibe os detalhes do perifericos USB
+ lspci -s “00:01:1” -v = verifica os detalhes do dispositivos usb
+
+==Módulos==
+
+São os drivers do linux os arquivos têm a extensões .ko , localizadas no local /lib/modules/pastadokernel/ eles são carregados conforme a necessidade.
+ 
+ lsmod = lista os módulos carregados pelo linux, os módulos podem ter dependências. Eles carregam as informações do  /lib/modules/pastadokernel
+ 
+ modinfo nomedomodulo = Exibe as informações do módulo
+ 
+ rmmod nomedomodulo = Remove os módulos carregados
+ 
+ insmod caminhodomodulo.ko = Carrega o módulo no sistema, mas não carrega as depêndencias
+ 
+ modprobe nomedomodlulo = Carrega o módulo no sistema incluindo as suas dependências que necessitam para funcionar
+  
+ modprobe -r nomedomodlulo = remove o módulo no sistema incluindo as suas dependências
+
+O /lib/modprobe.d são onde os módulos são carregados pelo sistema, ou seja, não é necessário modificá-lo. Neste caso para o usuário é aconselhável modificar no /etc/modprobe.d
+
+== O Processo de Boot == 
+===dmesg===
+ dmesg ou cat /var/log/messages = Exibe as informações do boot e de outros outros logs do sistema
+
+===journalctl=== 
+ journalctl = Exibe as informações do boot, processos, serviços entre outros
+ journalctl -b = Exibe todas as informações do boot
+ journalctl -k = Exibe informações do boot do kernel
+===Alterar os RunLevels, Shutdown e Reboot -SysV/init===
+{| class="wikitable"
+|-
+! ID !! Descrição
+|-
+| 0 || Desligamento
+|- 
+| 1,  s, S || Sigle user / Usuário único
+|-
+| 2 || Multiusuário (sem rede)
+|-
+| 3 || Multiusuário(com rede)
+|-
+| 4 || Multiusuário(definido pelo usuário)
+|-
+| 5 || Multiusuário(com rede e gráfico)
+|-
+| 6 || Reinicialização
+|}
+
+Os Runlevels ficam nos diretórios /etc/ e começam com rc1.d que é o runlevel 1 e assim sucessivamente
+===runlevel===
+ runlevel = Exibe o runlevel anterior que estava e o runlevel atual
+===init ou telinit===
+ init 1 ou telinit 1 = Vai para o runlevel 1
+===systemctl===
+ systemctl list-units = Lista todas as unidades e exibe se estão carregas e se estão prontas e ativas para serem utilizadas
+ systemctl reboot = Reinicia a máquina
+ systemctl poweroff = Desliga a máquina
+ systemctl status nomedoservico = Exibe o status do processo
+ systemctl start nomedoservico = Inicia o processo 
+ systemctl stop nomedoservico = Para o processo
+ systemctl restart nomedoservico = Reinicia o processo
+ systemctl is-enabled nomedoservico = Verifica se o serviço está habilitado
+ systemctl enable nomedoservico = Habilita o serviço
+ systemctl disable nomedoservico = Desabilita  o serviço
+ systemctl list-unit --type=moount = Exibe todas as montagens do sistema
+
+===shutdown===
+ shutdown = Desliga a máquina em 1 minutos e informa aos outros serviços
+ shutdown -c = Cancela o shutdown
+ shutdown -r = Reinicia a máquina 
+ shutdown -r +10 = Agenda o restart para 10 minutos
+ shutdown -h = Desliga o linux mas não desliga a máquina porém dependera no hardware que será utilizado
+ shutdown 18:00 = Programa o desligamento para 18 horas
+===wall===
+ wall "mensagem"= Enviar uma mensagem para todos os usuários do sistema
+===ACIP===
+ ACPI = Advanced Configuration and Power Interface 
+
+Realizar o gerenciamento de energia para realizar a verificação dos dados de energia e necessário instalar o acpi apt-get install acpi
+===proc===
+proc é um sistema de arquivo virtual
+ 
+ cat /proc/cmdline = São argumentos que o bootloader passou para o kernel
+ cat /proc/filesystems = São tipos de filesystems que podem ser utilizados
+ cat /proc/mounts = São partições que estão montadas o /proc/mounts é link para o self/mounts
+
+===udev===
+As regras do udev fica localizadas no diretório /lib/udev/rules.d/ e são numeradas, ele utiliza um filesystem tmpfs que é
+um filesystem temporário 
+ udevadm monitor = Verifica as entradas e saídas. Ex.: Conectar um mouse
+Exibe todas as montagens do sistema
+
+===shutdown===
+ shutdown = Desliga a máquina em 1 minutos e informa aos outros serviços
+ shutdown -c = Cancela o shutdown
+ shutdown -r = Reinicia a máquina 
+ shutdown -r +10 = Agenda o restart para 10 minutos
+ shutdown -h = Desliga o linux mas não desliga a máquina porém dependera no hardware que será utilizado
+ shutdown 18:00 = Programa o desligamento para 18 horas
+===wall===
+ wall "mensagem"= Enviar uma mensagem para todos os usuários do sistema
+===ACIP===
+ ACPI = Advanced Configuration and Power Interface 
+
+Realizar o gerenciamento de energia para realizar a verificação dos dados de energia e necessário instalar o acpi apt-get install acpi
+===proc===
+proc é um sistema de arquivo virtual
+ 
+ cat /proc/cmdline = São argumentos que o bootloader passou para o kernel
+ cat /proc/filesystems = São tipos de filesystems que podem ser utilizados
+ cat /proc/mounts = São partições que estão montadas o /proc/mounts é link para o self/mounts
+
+===udev===
+As regras do udev fica localizadas no diretório /lib/udev/rules.d/ e são numeradas, ele utiliza um filesystem tmpfs que é
+um filesystem temporário 
+ udevadm monitor = Verifica as entradas e saídas. Ex.: Conectar um mouse
+= 102 Instalacao do linux e gerenciamento de pacotes=
+==102.1 Design do Layout do HD==
+===Partições comuns===
+ /home
+ /var
+ /tmp
+ /boot
+ /usr
+===Diretórios NÃO podem ser montados fora do /===
+ /etc
+ /bin
+ /sib
+ /dev
+ /proc
+ /sys
+===LVM===
+*Método para alocar espaço dos discos em volumes lógicos
+*Facilita o Redimensionamento
+*Elementos:
+ VG: Volume Group
+ PV: Phisical Volume
+ LV: Logical Volume
+ PE: Physical Extent
+ LE: Logical Extent
+
+===SWAP===
+Para verificar a partição swap digite o seguinte comando
+ cat /proc/swaps
+
+==102.2 Instalação do Boot Manager==
+===Grup===
+{| class="wikitable"
+|-
+!  !! GRUB LEGACY !! GRUB 2
+|-
+| Arquivos de Configuração || /boot/grup/menu.lst 
+/boot/grub/grub.conf/cfg 
+|| /boot/grup/grub.cfg 
+/etc/default/grup 
+/etc/grub.d/ 
+|-
+| Referência ao disco 
+|| hda1 = hd0,0
+hda5 = hd0,4
+hdb3 = hd1,2 
+|| hda1 = hd0,1  ou hd0, msdos1
+hda5 = hd0,5
+hab3 = hd1,3
+|-
+| Comandos || 
+grup-install /dev/sda
+grub-install '(hd0)' 
+|| 
+grub-install <device>
+update-grub
+grub-mkconfig -o
+/boot/grub/grub.cfg
+|-
+| Principais parâmetros || 
+title "Ubuntu"
+root(hd,0,0)
+kernel /boot/vmlinuz-4-8.0-46-
+generic ro root=/dev/sda5
+mem=4096m
+initrd /boot/initrd-4-8.0-46-generic
+
+default = 0
+Timeout = 15
+|| Menuentry "Ubuntu" {
+set root=(hd0,1)
+linux /boot/vmlinuz-4-8.vmlinuz-4-8.0-46-
+generic ro root=/dev/sda5
+mem=4096m
+initrd /boot/initrd-4-8.0-46-generic
+}
+
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=15
+|-
+|}
+
+Para saber a versão do grupo execute o seguinte comando abaixo:
+ update-grub --version
+
+Para configurar o grub é necessário acessar o arquivo abaixo:
+ nano /etc/default/grub 
+Depois de alterar esses arquivo para aplicar as configurações faça um update no grub
+ update-grub
+    ou
+ grub-mkconfig -o /boo/grub/grub.cfg
+
+==102.3 Gerenciamento de Bibliotecas Compartilhadas==
+ O diretório /lib e /usr/lib/ contém as bibliotecas utilizadas pelas aplicações
+===ldd===
+ ldd /usr/bin/vi  = verifica as bibliotecas que o programa está utilizando, neste caso exibe as bibliotecas do vi
+ ldd -v /usr/bin/vi  = verifica as bibliotecas que o programa está utilizando detalhadamente, nete caso exibe as bibliotecas do vi
+
+*O caminho pode ser obtido com o comando whereis nomedoarquivo
+
+===ldconfig===
+ ldconfig =  Relê as configurações que se encontra no /etc/ld.so.conf.d e regera o ld.so.cache
+ ldconfig -p = Lista todas as bibliotecas localizadas no cache “/etc/ld.so.cache”
+
+===Incluir biblioteca===
+Para incluir uma biblioteca é necessário colocar o caminho da biblioteca no arquivo /etc/ld.so.conf e posteriormente executar o comando ldconfig
+
+Caso queira conferir se a biblioteca foi adicionada execute o comando ldconfig - p | grep "caminhoquefoiutilizado"
+
+É possível incluir bibliotecas com usuário comum para isso basta utilizar o comando abaixo;
+ LD_LIBRARY_PATH=camnhodabibioteca
+
+==102.4 Gerenciamento de Pacotes do Debian x RPM, comando dpkg==
+{| class="wikitable"
+|-
+!  !! Padrão Debian !! Padrão RPM/RedHat
+|-
+| Arquivos || .deb || .rpm
+|-
+| Gerenciamento de Pacotes || #dpkg|| #rpm
+|-
+| Gerenciador + Repositório || #apt-get || #yum
+|-
+| Outros comandos
+||
+dpkg-reconfigure
+
+apt-cache 
+
+dselect 
+
+aptitude
+
+alien
+||
+yumdownloader
+
+rpm2cpio 
+|-
+| Nome do Arquivo 
+|| name_version.revision-debiancodename_architecture.deb
+samba_3.6.6-6+deb7u12_i138.deb
+|| name_version-release.arch.rpm
+samba-4.1.12-2.1x86_64.rpm
+
+|}
+===dpkg===
+ dpkg -l = Exibe os pacotes que estão instalados de forma detalhada
+ dpkg -l nomedoprograma = Exibe a informação do pacote nomedoprograma
+ dpkg -c nomedoprograma.deb = Exibe o conteúdo do pacote nomedoprograma.deb
+ dpkg --get-selections = Exibe os pacotes que estão instalados
+ dpkg -I nomedopacote.deb = Exibe as informações sobre o pacote .deb
+ dpkg --contents nomedopacote.deb = Exibe a lista de arquivos que serão instaladas quando o pacote for instalado
+ dpkg -i nomedopacote.deb = Instala o pacote
+ dpkg -L nomedopacote.deb = Exibe a lista de arquivos que está associada a este programa
+ dpkg -s nomedoprograma = Exibe o status do pacote
+ dpkg -S nomedopacote = Exibe o pacote de origem do caminho
+ dpkg -r nomedopacote.deb = Remove o pacote, porém mantém as informações do pacote na base de dados e arquivos de configurações
+ dpkg -P nomedopacote ou dpkg --purge nomedopacote = Remove o pacote por completo
+ dpkg-reconfigure = Refaz as configurações 
+ dpkg-reconfigure tzdata = Refaz as configurações do timezone (Local onde vocẽ está)
+ dpkg-reconfigure keyboard-configuration = Refaz as configurações do teclado
+
+===apt - Advanced Packaging Tool===
+O apt reuni as melhores informações do apt-cache e apt-get 
+ apt search nomedoarquivo = Procura pelo arquivo no repositório 
+ apt show nomedoarquivo = Exibe a descrição do arquivo 
+
+ apt-cache = É utilizado para exibir informações que estão na base de dados dele
+ apt-cache pkgnames = Exibe a lista de pacotes instalados na máquina
+ apt-cache show nomedoprograma = Exibe as informações do programa, como as dependências, descrições
+ apt-cache depends nomedoprograma = Exibe todas as dependências do programa
+ 
+ /etc/apt/sources.list = Fica localizados as listas do links para repositórios
+ 
+ apt-get update = Atualiza das informações das fontes contendo nos repositórios que estão no /etc/apt/sources.list'
+ apt-get upgrade = Faz o download dos pacotes mais atualizados e instalada
+ apt-get dist-upgrade = Faz o download dos pacotes mais atualizados e instalada e verifica se existe algum conflito
+ apt-get remove = Remove o pacote porém mantém as informações na base de dados
+ apt-get purge = Remove o pacote por completo
+ apt-get check = Verifica todos os pacotes em busca de quebras de dependências e inconsistências na base de dados
+ apt-get clean = Remove arquivo temporários dos pacotes e limba a  base de dados dos pacotes
+ apt-get --download-only install nomedoprograma = Realiza o download do programa, entretanto não instala apenas baixo para o locar /var/cache/apt/archives
+
+===dselect===
+ dselect = É apt-get atrás de interface de texto interativa
+===Alien===
+É um pacote que faz a conversão de arquivos como por exemplo .deb para .rpm
+
+ alien -r nomedoarquivo.deb = converte um arquivo .deb para .rpm
+ alien -i nomedoarquivo.rpm = Instala um arquivo rpm em um distro derivado do debian
+ alien nomedoarquivo.rpm = converte um arquivo .rpm para .deb
+ alien -i nomedoarquivo.deb = Instala um arquivo .deb
+
+==102.5 Gerenciamento de Pacotes RPM e YUM==
+===rpm===
+ rpm -q nomedosoftaware = Exibe se i aplicativo está instalado na máquina
+ rpm -qr nomedosoftaware = Exibe quais os arquivos necessário para a instalação
+ rpm -qpR nomedopacote.rpm = Exibe os pacotes requeridos por aquele pacote
+ rpm -qa = exibe todos os aplicativos instalados na máquina
+ rpm -qa nomedoarquivo ou rpm -qa | grep nomedoarquivo = Exibe as informações do arquivo instalado na máquina
+ rpm -qi nomedoarquivo = Exibe as informações da instalação
+ rpm -ql nomedoarquivo = Lista os arquivos que pertencem a esta instalação
+ rpm -qc nomedoarquivo = Lista os arquivos de configuração
+ rpm -qf caminhodoarquivo = Exibe a aplicação que instalou o arquivo
+ rpm -qlq nomedopacote.rpm = Lista os arquivos que estão dentro do pacote
+ rpm -qiq nomedopacote.rpm = Exibe as informações que está dentro do pacote
+ rpm -i nomedoarquivo.rpm = Instala o pacote
+ rpm -ivh nomedoarquivo.rpm ou rpm -Uvh nomedoarquivo.rpm = Instala o pacote e exibe a lista de progresso
+ rpm -ivh -nodeps nomedoarquivo.rpm ou rpm -Uvh -nodeps nomedoarquivo.rpm   = Instala o pacote e ignora as dependências
+ rpm -ivh --force nomedoarquivo.rpm ou rpm -Uvh --force nomedoarquivo.rpm  = Instala o pacote e ignora as caso já tenha algum arquivo dentro do pacote já instalado
+ rpm -ivh --teste nomedoarquivo.rpm ou rpm -Uvh --teste nomedoarquivo.rpm = Testa a instalação
+ rpm -U nomedoarquivo.rpm = Caso já tenha o pacote instalado será dado o update no pacote, caso não tenha ele instala mesmo assim
+ rpm -e nomedoarquivo.rpm = Remove o arquivo
+ rpm -evh nomedoarquivo.rpm = Remove o arquivo e exibe o progresso
+ rpm -evh --teste nomedoarquivo.rpm = Testa a remoção
+ rpm -evh --teste --nopes nomedoarquivo.rpm = Remove o pacote ignorante as dependências que estão sendo utilizadas por outra aplicação
+ rpm -V nomedoarquivo.rpm = Faz uma analisa no arquivo e caso haja alguma inconsistência exibe o erro na tela, se não houver não exibira nada
+ rpm --checksig nomedopacote.rpm = Verifica se o pacote esta integro, exibindo o tipo de chave de segurança
+ rmp2cpio nomedopacote.rpm > nomedopacote.cpio = compacta rpm para cpio
+ cpio -i --make-directories <  nomedopacote.cpio = Descompacta o arquivo
+ rmp --verify nomedoarquivo  = Realiza uma verificação no arquivo e traz a informação se ele foi modificado entre outras informações.
+
+===yum===
+ /etc/yum.conf = Arquivo de configuração do repositório
+ /etc/yum.repos.d = Repositório do yum
+ yum install nomedopacote = Instala o pacote
+ yum update = Atualiza todos os pacotes
+ yum update --obsolete = Atualiza todos os pacotes e remove os obsoletos
+ yum upgrade = Atualiza todos os pacotes e remove os obsoletos 
+ yum check-update = Checa todos os pacotes e exibe quais precisam ser atualizados
+ yum list = Lista todos os pacotes que estão instalados na máquina
+ yum search nomedopacote = Exibe todos os pacotes relacionados ao que foi procurado
+ yum remove nomedopacote = Remove o pacote
+ yum remove nomedopacote = Remove o pacote
+ yum install --downloadonly --downloaddir=/tmp/ nomedopacote = Faz o download do pacote e suas dependências e ficará localizado na pasta tmp
+
+===dnf===
+É uma nova versão do yum, utiliza todos os paramentros do yum como por exemplo "dnf install"
+
+===SUSE - zypper ===
+ zypper repos ou zypper ls = Exibe os repositórios
+ /etc/zypp/repos.d/repo-update.repo = Fica localizado o repositório do suse
+ zypper search nomedopacote = Busca as informações sobre o pacote
+ zypper info nomedopacote = Exibe as informações sobre o pacote mesmo ele não estando instalado
+ zypper install nomedopacote = Instala um pacote
+ zypper remove nomedopacote ou zypper rm nomedopacote = Remove um pacote
+ zypper refresh = Atualiza o repositório
+ zypper update = Realiza a atualização dos pacotes
+
+==102.6 Linux e Virtualização==
+
+  cat /proc/cpuinfo | grep hypervisor = Se não retornar nada é uma máquina real, se retornar é uma máquina virtual
+  dmesg | grep hypervisor = Se não retornar nada é uma máquina real, se retornar é uma máquina virtual
+  virt-what = Exibe informações sobre a máquina virtual, é necessário baixar o pacote virt-what
+  dmidecode -t system = Exibe informações se é uma máquina virtual ou real
+  lshw -class system = Exibe informações sobre a máquina virtual ou , é necessário baixar o pacote lshw
+  hostnamectl status = Exibe informações se é uma máquina virtual o real
+  systemd-detect-virt = Exibe informações se é uma máquina virtual o real
+
+=103.1 Trabalhar na Linha de Comando=
+==Comandos==
+ type nomedocomando = Exibe se o comando e interno do shell ou não
+ echo $PATH = Exibe os locais onde ficam os comandos internos do shell
+ pwd  = Exibe o diretório atual
+
+=103.2 Aplicando Filtros e Textos e Arquivo=
+==awk==
+ls -lha | grep backup_home_* | awk '{print $9}' =  Exibe a 9 linha do ls
+== cat ==
+ cat arquivos.txt = Abre arquivos 
+ cat > arquivo.txt  = Cria arquivos
+ cat *.txt  = Visualiza o conteúdo de mais de uma arquivos
+ cat fonte.txt > destino.txt  = Redireciona o resultado para outro arquivo
+ cat fonte.txt  >> destino.txt  = Adiciona os arquivos de um arquivo ao outro 
+ cat -n arquivo.txt = Visualiza o conteúdo juntamento com as a numeração das linhas
+ cat -E arquivo.txt = Marca o término de linha mostrando o caractere $
+ cat -v arquivos.txt = exibe caracteres não imprimíveis 
+ cat -s arquivos.txt = suprime linhas vazias repetidas. 
+ cat -b arquivos.txt = numera as linhas com exceção das em branco
+ cat -n arquivos.txt = numera todas as linhas
+ cat -A arquivos.txt = Exibe as quebras de linha no formato de $ se o arquivo for gerado no linux, se o arquivo for gerado em Windows exibe ^M$
+
+== nl ==
+ nl arquivos.txt = numera as linhas com exceção das em branco, muito semelhante ao cat -b arquivos.txt
+== tac ==
+ tac arquivos.txt = Mostra as 10 primeiras linhas de forma invertida
+== head ==
+ head arquivos.txt = Mostra as 10 primeiras linhas
+ head -3 arquivos.txt = Mostra as 3 primeiras linhas
+ head -v arquivos.txt = Mostra as 10 primeiras linhas e o cabeçalho de identificação
+ head –bytes=100 arquivos.txt = Mostra os primeiros 100 bytes
+== sort ==
+ sort arquivos.txt = Ordenar as linhas em ordem alfabética de A a Z, caso tenha linhas em branco elas irão ficar no topo
+ sort -r arquivos.txt = Ordenar as linhas em ordem alfabética de Z a A, caso tenha linhas em branco elas irão ficar no final
+ sort -k2 arquivos.txt = Ordenar as linhas em ordem alfabética de A a Z, caso tenha linhas em branco elas irão ficar no final
+ sort alunos.txt > alunos3.txt = Cria uma arquivo alunos3.txt  com as informações do alunos.txt em ordem alfabetica
+
+== tail ==
+ tail arquivos.txt = Exibe as últimas  10 linhas de um arquivo
+ tail -n5 arquivos.txt = Exibe as últimas 5 linhas de um arquivo
+ tail -n5 arquivos.txt = Exibe os últimos caracteres com o tamanho de 5 bytes
+ tail -f arquivos.txt = Exibe os últimos caracteres e caso o arquivo mude ele irá mudar também. É muito utilizado em arquivos de log. Para sair utilize os comandos ctrl + c
+
+== wc ==
+ wc * /diretorio = Exibe 3 campos, o primero é a quantidade de linhas, o segundo a quantidade de caracteres e o terceiro a quantidade de bytes de todos os arquivos contido naquele diretório e mostra o total
+ wc arquivos.txt = Exibe 3 campos, o primero é a quantidade de linhas, o segundo a quantidade de caracteres e o terceiro a quantidade de bytes
+ wc -l arquivos.txt = Exibe a quantidade de linhas
+ wc -w arquivos.txt = Exibe a quantidade de palavras
+ wc -c arquivos.txt  ou wc --bytes arquivos.txt = Exibe a quantidade de bytes
+ wc -m arquivos.txt ou  wc --chars arquivos.txt = Exibe a quantidade de caracteres
+
+== uniq ==
+ uniq arquivo.txt = Exibe apenas a  ocorrência única em caso de linhas subsequentes semelhantes   
+ sort arquivo.txt | uniq = Omiti as linhas duplicadas
+ uniq -c arquivos.txt = Exibe o número de linhas semelhantes subsequente
+ sort arquivos.txt | uniq -c  = Exibe a quantidade de linhas semelhantes 
+ sort arquivos.txt | uniq -d = Exibe as linhas que estão duplicadas
+ sort arquivos.txt | uniq -cd = Exibe as linhas que estão duplicadas e a quantidade
+
+== od ==
+ od arquivos.txt = Exibe o arquivo em formato octal
+ od -tx arquivos.txt = Exibe o arquivo em Hexadecimal
+ od -c arquivos.txt = Exibe o arquivo em Hexadecimal e se o arquivo for gerado em windows exibira a quebra de linha como \r ou \n
+
+== join ==
+ join codigo-aluno.txt notas-aluno.txt = concatena as linhas em um arquivo
+
+== paste ==
+ paste codigo-aluno.txt notas-aluno.txt = concatena linha a linha
+== split ==
+ split -l20 arquivolongo.txt = divide os arquivos em 20 linhas cada
+ split -l20 arquivolongo.txt novo_arquivo_ = divide os arquivos em 20 linhas cada e criara o nome de acordo com o segundo parâmetro mais o adicional
+ split -b100 arquivolongo.txt = divide os arquivos em 100 bytes cada 
+ split -l20 arquivolongo.txt novo_arquivo_ = divide os arquivos em 20 bytes cada e criara o nome de acordo com o segundo parâmetro mais o adicional
+== tr ==
+ cat arquivo.txt | tr a-z A-Z = transformar de A a Z em maiúsculo 
+ cat arquivo.txt | tr A E = Todos os A maiúsculo irá mudar para E maiúsculo 
+ cat arquivo.txt | tr ei EI = Todos os arquivos “e” e “i” minusculo serão convertidos em maiúsculo  
+ cat alunos.txt | tr [:upper:] [:lower:] = Transforma tudo em maiúsculo em minusculo 
+ cat alunos.txt | tr [:upper:] [:lower:] = Todo espaço é transformado em underline
+ cat alunos.txt | tr -d A =  Exclui a letra A em maiúsculo
+ echo "Curso de Liiiiinux" | tr -s i = retira as repetições do caractere i, tendo como saída : Curso de Linux
+ echo "Curso de              Linux" | tr -s " " = Remove os espaços repetidos tendo a saída: Curso de Linux
+ tr -d "\r" < ArquivoGeradonoWindows.txt > Novoarquivo.txt = Tira os \r os 'espaços' e gera um novo arquivo
+
+== cut ==
+ cut -c1-6 alunos.txt  = Exibe os 6 primeiros caracteres de cada linha
+ cut -c6- alunos.txt  = Exibe a partir do caractere 6
+ cut -c1-2,5  alunos.txt = Exibe os caractere 1 o 2 e o 5 de cada linha
+ cut -c1-6  alunos.txt = Exibe o1 o 2 e o 5 de cada linha em bytes
+ cut -d" " -f1 alunos2.txt  = Utiliza como delimitador um espaço em branco nas linhas, removendo o que vem posterior nas linhas de acordo com o delimitador. O f* significa o número de campos
+ cut -d":" -f1,3  /etc/passwd = Exibe o campo 1 e 3 de cada linha, delimitado por :
+
+== sed ==
+ sed 's/Silva/Sousa/' alunos.txt = substitui a primeira ocorrência de cada linha do nome Silva por Sousa
+ sed 's/Silva/Sousa/g' alunos.txt = substitui todas as ocorrências do nome Silva por Sousa
+ sed '3,5 d' alunos.txt = Apaga da linha 3 até a linha 5
+ sed '/Claudia/d' alunos.txt = Apaga todas as ocorrências da palavra Claudia
+ sed "/^F/d" texto.txt = Apaga todas as linhas que comecem com F
+ sed "/[WRBNQ]/d" texto.txt  = Apaga todas as ocorrências que comecem com W, R, B, N ou Q
+ sed "s/[WRBNQ]/Joao/" texto.txt  = Substitui todas as linhas que comecem com W, R, B, N ou Q por Joao
+  sed -n '1p'  = Exibe apenas a linha 1
+
+== Compactando arquivos ==
+ Formato xz = xz -k arquivo.txt
+ Formato bz2 = bzip2 -k arquivo.txt
+ Formato gz = gzip -k arquivo.txt
+
+== Lendo arquivos compactados sem precisar descompactar ==
+ Formato xz = xzcat arquivo.txt.xz
+ Formato bz2 = bzcat arquivo.txt.bz2
+ Formato gz = zcat arquivo.txt.gz
+
+== Gerando código hash em arquivos ==
+ sha256sum arquivo
+ sha512sum arquivo
+ md5sum arquivosha
+ 256sum -c arquivohashbaixadoparacomparar = verifica se a chave do hash é igual a do arquivo baixao
+
+=Arquivo Windows vs Arquivo Linux=
+LF = Line Feed = Nova Linha
+ \n
+
+CR = Carriage Return
+ \r
+---------------------------------------
+Windows:        CR-LF \r \n ^M
+
+Unix/Linux      LF    \n     $
+---------------------------------------
+
+==103.3 Gerenciamento Básico de Arquivos==
+==cd==
+ cd /home/usuario = vai para um diretório
+ cd .. = volta um diretório
+ cd - = voltar para o diretório anterior ao que estava
+ cd ~ = Vai para o Home do usuário que está logado
+ cd ../.. =  Volta dois diretórios
+
+==ls==
+ ls = mostra os arquivos do diretório atual
+ ls  -a = mostra os arquivos do diretório atual e os ocultos
+ ls -la = Exibe os arquivos de forma detalhada, com as permissões, tamanho e data
+ ls -lh = Exibe o tamanho do arquivo de uma forma mais legível 
+ ls -lR = Exibe o que tem no  diretório atual e caso tenha outros diretórios, exibirá o que tem dentro deles
+ ls -l aula1* = Exibe todos os arquivos que começam com aula1
+ ls -l aula1? = Exibe todos os arquivos que começam com aula1 e o Interrogação substitui um caractere 	
+ ls -l aula[123] = Exibe o nome do arquivo e o 1, 2 e 3
+ ls -l aula[!123] = Não Exibe o nome do arquivo e o 1, 2 e 3, exclamação é a negação
+ ls -l aula[1-5]= Exibe a aula de 1 a 5
+ ls -l aula[1,5] = Exibe a aula de 1 e 5
+ ls -l aula{10,20,30}= Exibe a aula de 10, 20 e 30
+ ls -l {A,a}ula[1-5] = Exibe o aula com final de 1 a 5, com a letra A tanto maiúscula quanto minuscula
+
+==file==
+ file arquivo = Exibe qual é o tipo do arquivo
+
+==cp==
+ cp /alunos.txt  /tmp = Copia os arquivo de uma origem para o destino
+ cp -v  aula1 /Exercicios/novapasta/ = Copia e exibe o processo no qual foi copiado
+ cp -i aula1  /Exercicios/novapasta/  = Caso tenha um arquivo repetido, perguntará se você quer sobrescrever
+ cp -r novapasta/ /home/lpi1/Documents/ = Copiar diretórios completos 
+ cp -p aula1 /tmp = Preserva as características do arquivo, como o dono e o grupo 
+ cp aula1 curso1 = Copia um arquivo com outro nome
+
+==mv==
+
+ mv aula01 /tmp = Move os arquivos
+ mv aula01 /Exercicio/Aula4 = Move o arquivo e o renomeia
+ mv nomedoarquivoatual novonome = Renomeia o arquivo
+
+==touch==
+ touch linux.txt = Cria um arquivo linux.txt
+ touch -m arquivo = Faz modificação na data e a hora do arquivo
+ touch -t 201701011000 Aula30 = Modifica no data e horario do arquivo para 1/1/2017 às 10h
+
+==rm==
+ rm arquivo = remove um arquivo 
+ rm -i arquivo = Remove o arquivo, porém pede a confirmação
+ rm -v arquivo = Remove o arquivo e exibe o processo de remoção 
+ rm – r diretorio/ = remove o diretório completo
+
+==rmdir==
+ rmdir direitorio/ = remove o diretórios vazios
+ rmdir -p direitorio/diretorio2/diretorio3 = remove os 3 diretorios desde que estejam vazios
+
+==mkdir==
+ mkdir direitorio/ = cria um diretórios
+ mkdir  -p Curso/LPI/Versao1  ou mkdir  --parent Curso/LPI/Versao1 = Cria todos os diretórios
+
+==find==
+ find /Exercicios/ -name Aula1 = Procura um arquivo de nome Aula1
+ find /Exercicios/ -user root -name Aula30 = Busca o arquivo Aula30 criado pelo usuário root
+ find ./ -ctime -1 = Exibe todos os arquivos que foram executados no máximo 1 dia antes
+ find /home -size +50M  = Procura um arquivo no diretório home que tenha mais de 50 Megas
+ find ./ -print0 | xargs -0 ls -la  = Exibe as informações e as lista daquele diretório em que está
+
+==cpio==
+ find ./ -name "compac*" | cpio -o > backup.cpio = Compacta o arquivo em cpio
+ cpio -i < backup.cpio = Descompacta o arquivo em cpio
+ find ./ -name "compac*" | cpio -o | gzip> backup.cpio.gz = Compacta o arquivo em cpio.zip
+ gunzip -c backup.cpio.gz | cpio -i = Descompactar o arquivo .cpio.gz
+
+==dd==
+ dd if=/dev/sr0 of=imagem.iso  status=progress = Usado para copiar partições inteiras, cria a imagem do dispositivo if e a saída e of
+ dd if=copia.iso of=destino status=progress = Usado para copiar partições inteiras, cria a imagem do dispositivo if e a saída e of
+
+==tar==
+ 
+{| class="wikitable"
+|-
+! Opção !! Descrição
+|-
+| -c || Cria um arquivo .tar
+|-
+| -C ''diretório'' || Altera o diretório para extração do arquivo. O padrão é que o tar extraia os arquivos no diretório local 
+|-
+| -v / --verbose || Modo detalhado
+|-
+| -f || Define qual o nome do arquivo .tar a ser criado (opção -c) ou extraído (opção x)
+|-
+| -x || Extrai o conteúdo de um arquivo .tar
+|-
+| -z || Utiliza a compactação gzip
+|-
+| -j || Utiliza a compactação bzip2
+|-
+| --xz / -J || Compacta arquivos no formato xz.
+|-
+| --lzma || Utiliza o formato lzma
+|-
+| -p  || Ao extrair os arquivos, mantém as permissões. Operação-padrão para o superusuário
+|-
+| -r || Concatena conteúdo a um arquivo .tar já criado
+|-
+| -t || Lista o conteúdo a um arquivo .tar já criado, sem extraí-lo
+|-
+| -T ''arquivo'' || Cria arquivos a partir da lista especificada em ''arquivo''.
+|-
+| -u || Concatena o arquivo se for mais novo do que o arquivo compactado
+|}
+ tar cvf compactados.tar /root  = Cria o arquivo compactados.tar com o contéudo do diretório /root
+ tar tvf compactados.tar  = Lista o contéudo dos arquivos compactados.tar, sem extrair os seus arquivos.
+ tar xvf compactados.tar  ou tar xzvf compactados.tar  = Extrai o conteúdo do arquivo compactados.tar no diretório atual
+ tar czvf compactados.tar.gz /root  = Cria o arquivo compactados.tar.gz com o conteúo do diretório /root, utilizando a compactação gzip
+ tar xvf compactados.tar.gz  ou tar xzvf compactados.tar.gz  = Extrai o conteúdo do arquivo compactados.tar.gz no diretório atual
+ tar cjvf compactados.tar.bz2 /root  = Cria um arquivo compactados.tar.bz2 com o conteúdo do diretório /root, utilizando a compactação bzip2
+ tar xvf compactados.tar.bz2  ou tar xjvf compactados.tar.bz2  = Extrai o conteúdo do arquivo compactados.tar.bz2 no diretório atual
+ tar cJvf compactados.tar.xz /root  = Cria um arquivo compactados.tar.xz com o conteúdo do diretório /root, utilizando a compactação xz
+ tar xvf compactados.tar.xz  ou tar xJvf compactados.tar.xz  = Extrai o conteúdo do arquivo compactados.tar.xz no diretório atual
+
+ gzip -k backup.tar novo* ou xz -k backup.tar  ou gpiz -k backup.tar  ou bzip2 -k backup.tar = compacta o arquivo e mantém o original
+ gpiz backup.tar ou xz backup.tar  ou gpiz  backup.tar  ou bzip2 backup.tar = compacta o arquivo e remove o original
+ gunzip backup.tar.gz = Extrai o arquivo compactado e apaga o zipado, deixando somente o .tar
+ bzip2 -d backup.tar.bz2  = Descompacta o arquivo e apaga o original .tar.bz2
+ unzip backup.zip = Descompacta somente arquivos do tipo zip
+
+==locate==
+Para atualizar o locate é necessário digitar o comando updatedb
+
+O updatedb utiliza as configurações do /etc/updatedb.conf
+ locate windows = Busca todos  nos nomes que contenham windows
+==whereis==
+ whereis ls = Exibe onde está localizado o comanado, neste caso é o ls
+==which==
+ which ls = Exibe onde está localizado o comanado de forma mais simples, neste caso é o ls
+==type==
+ type ls = Exibe se é um comando interno ou externo, neste caso irá exibir que é um alias
+==xargs==
+ find /diretorio -name .iso | xargs ls -la = Exibe todos os arquivos com a extensão .iso e irá lista-los
+
+=103.5 Gerenciamento de Processo de Monitoramento=
+==Execução em Background e Foreground==
+ nomedoprocesso = Executa o processo em foreground
+ nomedoprocesso & = Executa o processo em background
+
+Caso execute um processo em foreground no terminal e queria deixa-lo em background e só apertar o comando ctrl +z
+===jobs===
+ jobs = Exibe as tarefas que estão rodando em background
+ jobs -l = Exibe as tarefas que estão rodando em background, e o pid
+===bg e fg===
+ bg = Coloca o último processo em background e retira ele do pause
+ bg 2 = Coloca o processo em background especificando o número do processo
+ fg =  Coloca o último processo em foreground e retira ele do pause
+ bg 2 = Coloca o processo em foreground especificando o número do processo
+
+=Comandos=
+==ps==
+ ps = Exibe os processos apenas do shell que o usuário está utilizando
+ ps -u = Exibe os processos do usuário
+ ps -x = Exibe os processos onde foram iniciados
+ ps -a = Exibe os processos de todos os usuários
+ ps -f = Exibe os processos em formato de árvore, exibindo qual processo é filho de qual
+ ps axu | grep init = Procura o processo init
+ ps u -C VboxClient = Filtra pelo nome do processo
+==pstree==
+ pstree = Exibe os processo em formato de árvore 
+ pstree -p = Exibe os processo em formato de árvore e o id do processo
+==psgrep==
+ psgrep bash = Exibe o número dos processo com o nome bash
+ ps axu | grep 3267 = Procura e exibe o processo 3267
+ pgrep bash -u lpi1 = Exibe o processo do usuário lpi1
+==top==
+ top = Exibe os processos que estão sendo executados com várias informações, Algumas informações importantes, load average = média do ultimo minuto , média dos últimos  5 minutos, média dos últimos 15 minutos. 
+Dentro do Top:
+ Users = quantos usuários estão logados. 
+ Up = Tempo que o servidor está ligado. 
+ shift + m = Exibe qual o processo está gastando mais memória
+ shift + p = Exibe qual o processo está gastando mais CPU
+ shift + u = Exibe um input para digitar o usuário no qual irá mostrar posteriormente o processo somente daquele usuário
+ digite r = Muda o processo de execução
+ digite n = Exibe um input para digitar um número para exibir a quantidade de linhas
+ digite k = Exibe um input para digitar um número de processo para ser encerrado
+
+ top -b = Exibe as informações do top na tela de maneira estática
+ top -b -d3  = Exibe as informações do top na tela com delay de 3 segundos
+ top -b -d3 -n3  = Exibe as informações do top,  -d3 delay de 3 segundos, -n3 exibe 3 vezes o processo e encerra o comando
+ top -b -d2 -n3 >>  process-log.out = Envia as informações do comando par o arquivo
+
+==kill==
+ kill -l  = Exibe todos sinais que podem mandar para o processo
+  
+{| class="wikitable"
+|-
+! Nome do Sinal !! Número de identificação !! Descrição
+|-
+| SIGHUP || 1 || Sinal enviado para reler arquivos de configuração do programa. Dependendo do processo, esse sinal pode finalizá-lo. 
+|-
+| SIGINT || 2 || Interrupção do processo. É enviado quando um usuário pressiona Ctrl+c no teclado.
+|-
+| SIGQUIT || 3 || Finaliza o processo. Idem ao usuário pressionar as teclas Ctrl+\.
+|-
+| SIGABRT || 6 || Aborta o processo.
+|-
+| SIGKILL || 9 || Finaliza de forma abrupta o processo. Não importa qual seja o processo, esse sinal não pode ser bloqueado ou ignorado.
+|-
+| SIGTERM || 15 || Sinal-padrão enviado para a correta finalização dos processos.
+|-
+| SIGSTOP || 19 || Para a execução do processo. Assim como o sinal SIGKILL, esse sinal não pode ser ignorado ou bloqueado.
+|-
+| SIGTSTP || 20 || Para a execução de um processo. Mas diferentemente do SIGSTOP, um processo pode ignorar ou rejeitar o sinal SIGTSTP. É o sinal enviado quando um usuário pressiona Ctrl+z no teclado.
+|-
+| SIGCONT || 18 || Caso o processo esteja parado, o SIGCONT volta a executá-lo.
+|}
+ kill 3333 = Encerra o processo de número 3333. Para achar um processo digite, ps axu | grep firefox ou pgrep firefox
+ kill -s SIGKILL 3714  ou kill -9 3714 ou  kill -s 9 3714  ou kill -s SIGKILL 3714 ou kill -SIGKILL 3714 = Encerra o processo de número 3714.
+
+==kilall==
+ killall firefox = Encerra os processos com o nome, neste caso ele encerrará todos os processos com o nome firefox
+==pkill==
+ pkill firefox = Encerra os processos com o nome, neste caso ele encerrará todos os processos com o nome firefox
+ pkill -1 firefox  -u lpi1 = Encerra os processo com o nome de firefox e o usuário de nome lpi1, pode acontecer com grupos também
+==uptime==
+ uptime = Exibe a quanto tempo a máquina está ativa
+==free==
+ free = Exibe a quantidade de memória e a quantidade de swap
+ free -m = Exibe a quantidade de memória e a quantidade de swap em mega
+ free -g= Exibe a quantidade de memória e a quantidade de swap em giga
+==nohup==
+ nohup firefox = Faz com que as saídas de um programa não caiam na tela
+==watch==
+ watch date = Exibe a data e hora e a cada 2 segundos ele atualiza os dados
+ watch free -h  = Exibe o uso de memória a e atualiza os dados a cada 2 segundos
+ watch “ps aux | grep firefox” = Exibe os processo do firefox e atualiza a cada 2 segundos os dados
+ watch -n “ps axu | grep firefox” = Exibe os processo do firefox e atualiza a cada 1 segundos os dados
+==tmux==
+ Após abrir o tmux  utilize os comandos ctrl + b + c apt para criar uma nova janela
+ ctrl + b + , =  Renomeia a janela
+ ctrl +b+p = Volta para a janela anterior
+ ctrl +b+p = Vai para a janela seguinte
+ ctrl +b+p = Vai para a última janela que você estava
+ ctrl +b+1 = Vai para a janela 1
+ ctrl +b+0 = Vai para a janela 0
+ ctrl +b+w = Lista as janelas
+ ctrl +b+% = Exibe dois painéis , para mudar o lado do painel ctrl + b + seta para esquerda ou direita
+ Exit = Fecha o painel 
+ ctrl +b+ "  =  Divide o painel horizontalmente
+ ctrl +b+ senta para cima, para baixo ou para a esquerda ou direita precionadas  = vai ajustando o painel 
+ ctrl + o = Vai rotacionando entre as janelas
+ ctrl + b + d  = Sai do tmux
+ tmux ls = Exibe a sessão que foi criada
+ tmux attach -t nomedaconexao =  Reconecta ao tmux
+ tmux new -s nomedaconexao = Para abrir uma nova conexão
+ ctrl + b + & = Pergunta se quer fechar a sessão
+ tmux kill-session -t 0 = Encerra a sessão
+
+=Conceito=
+ PID = Processo do ID
+ PPID = Processo Pai
+
+=103.6 Modificar a Prioridade de Execução de Processos=
+ Dentro do top  os nomes 
+
+ PR = Prioridade 
+ NI - nice =  *São os processos que são indicarão a prioridade do processo. Estão entre -20 até +19. 
+ *O valor negativo significa mais prioridade. 
+ *Quanto maior o valor, meno prioridade o processo vai ter. Apenas o admin pode aumentar a prioridade do processo. 
+ *Usuários comuns podem diminuir a prioridade de seus processos mas não podem aumentar.
+ *Se nenhum número for escolhido ficará o padrão que é 0
+=Comandos=
+==nice==
+ nice -n 15 firefox &  ou nice -n 15 firefox & = Define o nice do firefox em 15, ou seja, diminui a prioridade
+ nice -n  -15 gnome-calculator & ou nice –15 gnome-calculator = Define o nice do firefox em -15, ou seja, aumenta a prioridade
+ nice - -adjustment =-10 
+ ps -la | grep firefox = Exibe a prioridade do firefox
+==renice==
+ renice -n 8 20509  ou renice 8 20509 = Altera o processo nice, o 20509 é o PID do processo
+ renice -n 5 -u lpi1 = Muda a prioridade de todos os processos lpi1 com o valor 5
+ renice -n 5 -g lpi1 = Muda a prioridade de todos os grupos lpi1 com o valor 5
+
+=103.7 Pesquisar arquivos de Texto com Expressões Regulares=
+==grep==
+ grep Linux texto.txt = Procura todas as ocorrências do nome “Linux” no arquivo texto.txt 
+ grep -c Linux texto.txt = Conta quantas ocorrências da palavra “Linux” foi encontrado arquito texto.txt
+ grep Linux * = Procura todas as ocorrências do nome “Linux” no diretório no qual executar este comando
+ grep -c Linux * = Conta quantas ocorrências da palavra “Linux” foi encontrado no diretório em que foi executado o comando 
+ grep -i Linux texto.txt = Ignora o Case Sensitive, ou seja, buscará no arquivo tanto maiúsculo quanto minusculo 
+ grep -r Linux texto.txt = Procura em quantas ocorrências da palavra “Linux” tanto no diretório atual quanto nos subdiretórios 
+ grep -r Linux texto.txt = Procura em quantas ocorrências da palavra “Linux” tanto no diretório atual quanto nos subdiretórios 
+ grep -E Linux texto.txt ou egrep = Procura em quantas ocorrências da palavra “Linux” Expandido para várias expressões regulares mais avançadas
+ grep Linux texto.txt = Exclui na busca todas as ocorrências da palavra Linux
+ grep Linux texto.txt = Exclui na busca todasr as ocorrências da palavra Linux tanto minuscula quanto maiúscula
+ grep 'ba{1,3}h' novo-texto.txt  = Procura a expressão "ba{1,3}h" no arquivo novo-texto.txt
+ grep 'ba\{1,3}\h' novo-texto.txt  = Procura a expressão "ba{1,3}h" no arquivo novo-texto.txt, pois o as chaves estão protegidas pela barra invertida
+==egrep==
+ egrep 'ba\{1,3}\h' novo-texto.txt  = Procura a expressão "ba" que o terceiro caractere contenha  até 3 letras  "a", o quarto caractere seja o "h" no  arquivo novo-texto.txt
+ egrep 'ba{1,3}h' novo-texto.txt  = Procura a expressão "ba" que o terceiro caractere contenha  até 3 letras  "a", o quarto caractere seja o "h" no  arquivo novo-texto.txt
+ egrep "a[a,e,i,o,u]"  texto.txt = Busca todas as ocorrências que iniciem com a letra “a” e que a segunda letra seja o a, e , i o u
+ egrep "a[a-e]"  texto.txt = Busca todas as ocorrências que iniciem com a letra “a” e que a segunda seja de “a” a “e”, ou seja, a, b, c, d, e
+ egrep "^Brasil" texto.txt = Busca todas as palavras que “Brasil” esteja no começo da linha
+ egrep "Brasil^" texto.txt = Busca todas as palavras que “Brasil” esteja no final da linha
+ egrep -v "^Brasil" texto.txt = Busca todas as palavras que não tenha “Brasil” no inicio da linha
+ egrep -v "Brasil^" texto.txt = Busca todas as palavras que não tenha “Brasil” no final da linha
+ egrep -v "^$" texto.txt =  Exclui toda as linhas vazias
+ egrep "f[a-z]s" texto.txt = Busca todas as palavras que começam com “f “ e a segunda letra seja de a até z e a última seja “s”
+ egrep "f[a-z]c*l" texto.txt = Busca todas as palavras que começam com “f “ e a segunda letra seja de a até z , a terceira seja a “c”, a quarta seja qualquer um caractere e a ultima seja o “l”
+ egrep "f[a-z]c?a" texto.txt = Busca todas as palavras que começam com “f “ e a segunda letra seja de “a” a “z” , a terceira seja a “c”, a quarta seja qualquer um caractere ou nenhum, e a ultima seja o “a”
+ egrep "f[a-z]c.." texto.txt = Busca todas as palavras que começam com “f”, que a segunda palavra seja de “a” a “z”, a terceira seja “c”, e os pontos significam dois caracteres, ou seja, que tenham mais dois  caracteres
+ egrep "linux\." texto.txt = Procura o nome linux.  Pois usando a barra invertida é possível usar o ponto, asterisco, interrogação entre outros
+ egrep '\bto\b' texto.txt = Procura somente a palavra to, ou seja, caso tenha uma palavras chamada "tomate" ele não irá aparecer
+ egrep 'bag|beg' texto.txt = Procura somente a palavra bag ou beg
+ egrep '(bag|beg)inner' texto.txt = Procura a palavra bag ou beg seguindo de inner, ou seja, baginner ou beginner
+
+ * = Nenhuma ou várias ocorrências
+ + = Uma ou mais ocorrências
+ ? = Nenhuma ou pelo menos uma ocorrência
+ . = Um caractere
+ ^ = Inicio ou fim
+ $ = Indica o final da linha
+ \b = indica o começou ou fim de uma palavra
+==fgrep==
+ fgrep = Não aplica expressões regulares
+
+=103.8 Edicão Básica de Arquivos=
+==vi/vim==
+===Modo Command===
+* Permite navegar pelo arquivo e entra com comandos para manipular texto
+
+* Neste modo,as teclas do teclado são interpretadas como comandos
+
+* Para ir ao modo de commando, pressione a tecla ESC
+===Modo Insert===
+* Usado para inserir texto
+
+* Para entrar nesse modo digite a tecla i (Em alguns casos, insert).
+
+*Ou digite I para entrar no modo de inserção no início da linha atual.
+
+*Para voltar ao modo normal (comandos) pressione ESC
+===Comandos===
+ ~ = Não a nada na linha
+ 0,0-1 números em baixo a direita = O primeiro significa a linha que se encontra, o segundo é o número do caractere e o terceiro é a coluna
+ :q = Sai do software
+ :q! = Sai do software e ignora as alterações
+ Teclas de direção = <- h, j -seta para baixo, k seta para cima, i ->
+ r = Substitui um caractere sob o cursor por outro digitado na sequência. Você pode especificar um número de caracteres a serem substituídos na sequência pelo mesmo caractere repetido:3r
+ e na sequência letra s, 3 caracteres serão substituídos por sss
+ 2r = Substitui a primeira e a segunda letra por uma mesma letra digitada
+ w = Move o cursor uma palavra para frente
+ b = Move o cursor uma palavra para trás
+ H = Move o cursor para o alto da tela
+ L = Move o cursor para o final da tela
+ G = Move o cursor para o final do arquivo
+ xG = Move o cursor para a linha de número x
+ 1G = Move o cursor para o início do arquivo (linha 1)
+ 0 (zero)ou tecla home = Move o cursor para o início da linha
+ ^ + espaço  = Move o cursor para o primeiro caractere não-espaço ou top da linha
+ $ ou tecla end  = Move o cursor para o final da linha atual
+ 3r + espaço  = Dá um espaço de três caracteres
+ :set number = Ativa a numeração de linhas
+ :set nonumber = Desativa a numeração de linhas
+ Ctrl + g = Saber onde se está em um arquivo e seu número total de linhas
+ Ctrl + u = Move o cursor meia tela para cima
+ Ctrl + d = Move o cursor meia tela para baixo
+ a = Anexa (insere) texto após a posição atual do cursor
+ A = Anexa (insere) texto no final da linha atual
+ o = Cria uma nova linha abaixo da linha atual e entra no modo inserção
+ O = Cria uma nova linha acima da linha atual e entra no modo inserção
+ J = Junta a linha atual e a linha abaixo acrescentando um espaço entre elas
+ ~ + espaço = Muda o caractere de minusculo para maiúsculo ou vice e versa
+ 5~ + espaço = Muda os 5  caracteres de minusculo para maiúsculo ou vice e versa
+ x = Apaga o caractere na posição atual do cursor. Count especifica quantos caracteres apagar(ex.: 3x apaga 3 caracteres)
+ X= Apaga o caractere á esquerda do cursor. Count especifica quantos caracteres apagar(ex.: 6x apaga 6 caracteres à esquerda)
+ s = Apaga caractere na posição atual do cursor e entra no modo inserção
+ S = Apaga o conteúdo da linha atual e entra no modo de inserção
+ u = Desfaz o último comando
+ CTRL + r= Refaz o último comando desfeito com u
+
+====Comandos do Cursor====
+ h move paraesquerda
+ j move para baixo
+ k move para cima
+ l move para direita
+ w avança uma palavra
+ W avança uma palavra(passa pontuação)
+ b retroce de umapalavra
+ B retrocedeumapalavra(passapontua�c~ao)
+ H move parao topo datela
+ M move parao meiodatelaLmove parao p�e datela
+ $ move parao  mdalinha
+ 0 move parao início da linha
+ Enter avança uma linha
+ BackSpace retrocedeumacaracter
+ Espaço avança um caracter
+ Ctrl+f rola uma tela adiante
+ Ctrl+d rola meia tela adiante
+ Ctrl+b rola uma tela para atrás
+ Ctrl+u rola meia tela adiante
+
+====Copiando e Movendo Texto====
+ a insere à direita
+ A insere à direita,no fimm da linha
+ i insere à esquerda
+ I insere à esquerda 
+ o insere linha abaixo
+ O insere linha acima
+====Editando Texto====
+ cw muda palavra (ou parte da palavra à direita)
+ cc muda linha
+ C muda parte da linha á direita do cursor
+ s substitui texto por carácter sob o cursor
+ r substitui carácter sob o cursor
+ r-Enter quebra linha
+ J junta a próxima linha com a atual
+ xp transpõe carácter com o da direita
+ ~ muda caso da letra (maiúscula  ou minúscula) 
+ u desfaz o comando prévio
+ U desfaz todos comandos na linha
+ :u desfaz o último comando de linha
+====Apagando Texto====
+ x apaga carácter
+ dw apaga palavra
+ dd apaga linha
+ D apaga parte da linha à direita
+ :5,10 d apaga linha 5 a 10
+
+====Copiando e Movendo Texto====
+ yy copia linha
+ Y copia linha
+ p cola linha copiada abaixo
+ P cola linha copiada acima
+====Procurando e Substituindo====
+ /texto/ acha texto
+ ?texto? acha texto para trás
+ n encontra pr´oxima ocorrência (ou anterior)
+ :q/procura/s//substitui/gc procura e substitui, consultando
+
+====Salvando e Saindo====
+
+ :q  = Sai sem salvar as modificações, pode forçar :ql
+ :w  = Escreve o buffer atual no arquivo (salva)
+ :wq  = Salva e sai
+ :x ou ZZ  = Salva e sai
+ :q! sai sem salvar
+
+====Obtendo ajuda====
+
+ :help  = Entra na ajuda do vi
+ :help comando = Vai direto à ajuda do comando especifico 
+ :q  = Sai da ajuda
+ 
+ Tutorial embutido do vim - digite o seguinte  comando: vimtutor 
+====Copiar, Colar e Recortar ====
+ yn = copia ("yank" a linha atual e mais n linhas abaixo
+ yX = copia o número de caracteres definidos pelo comando de movimento X. EX.: copia um palavra inteira
+ yy ou Y = copia linha atual inteira
+ p = Cola após a posição atual do cursor
+ P = Cola antes da posição atual do cursor
+ dd = Recorta a linha atual inteira
+ dw = Recorta a palavra atual a partir de onde está o cursor
+ 3dd = Recorta a linha atual inteira
+ D = Recorta a posição atual do cursor até o final da linha
+ cc = Corta a linha atual inteira e entra no modo insert
+====Caracteres Especiais====
+
+Digite :digraphs para ver uma tablea de caracteres especiais.
+
+Para inserir  um dos caracteres especiais, entre no modo inserção, posicione o cursor no local desejado e pressione a seguinte sequência de teclas:
+ CTRL + K
+ Código do caractere lido para tabela anterior
+
+ Exemplo: símbolo de copyright:
+ CTRL + K
+ co
+
+==nano==
+ Ctrl + G =  Ajuda     
+ Ctrl + O = Gravar      
+ Ctrl + W Onde está?  
+ Ctrl + K = Recortar txt 
+ Ctrl + J = Justificar  
+ Ctrl + C = Pos atual  
+ Ctrl + X = Sair       
+ Ctrl + R = Ler o arq   
+ Ctrl + \ = Substituir  
+ Ctrl + U = Colar txt
+==emacs==
+ emacs =  Abre o emacs
+ Ctrl + xf = Cria um novo arquivo
+ Ctrl + x s = Salva o arquivo
+ Ctrl + xw = Salvar como
+ Ctrl + k = Copia a linha após o cursor
+ Ctrl + y = Cola
+ Ctrl + a = Vai para o começo da linha
+ Alt + x = Exibe as opções do modo, por exemplo se digitar html-mode ele ficará no modo html
+==Definir editor padrão==
+ select-editor = Irá escolher qual o editor padrão
+ update-alternatives --config editor = Irá escolher qual o editor padrão
+
+=104 Dispositivos Sistemas de Arquivo Linux E FHS =
+===cfdisk=== 
+ cfdisk = Abre o cfdisk
+===fdisk=== 
+ fdisk -l = Lista os discos
+ fdisk -l caminhododisco = Lista um disco especifico
+ fdisk caminhododisco = Entra na configuração do disco
+Dentro do disco utilize o m para obter ajuda
+ n  = Adicionar uma nova partição, no próximo item aperte enter e no terceiro digite o +quantidade, ex.:1G
+ p = Lista as partições
+ d = Deleta uma partição
+ q = sai sem salvar
+ w = salva e sai
+ l = Lista os tipos de partições conhecidas
+ t = Muda o tipo de partição, ex.: se entra no t e colocar o código para 82 essa área será de swap
+ g = Cria um partição do Tipo GPT, neste caso não tem limitação de partições primaria, podendo ser criado até 128 partições
+ F = informa o espaço disponível que não está alocado em nenhuma partição
+Para criar um disco de 1 Giga somente digite 1G e de 500 Megas 500M
+
+===gdisk=== 
+O gdisk só funciona com partições gpt
+ gdisk -l caminhodaparticao = Exibe as partições em gpt
+
+===Tipos de FileSystems===
+{| class="wikitable"
+|-
+! Tipo de FS !! Journal? !! Característica
+|-
+| ext2 || Não || Original do início do Linux
+|-
+| ext3 || Sim || Ext2 com journal
+|-
+| ext4 || Sim || Melhoria do ext3
+|-
+| XFS || Sim || Criado pela SGI para IRIX
+|-
+| JFS || Sim || Criado pela IBM
+|-
+| ReiserFS || Sim || Melhor Performance com pequenos arquivos
+|-
+| Brtfs || Sim || Desenvolvido inicialmente pela Oracle. Nova geração
+|-
+| VFST || Não || Utilizado em sistemas Windows
+|}
+
+===mkfs===
+
+ mkfs -t nomedofilesystem caminhoparticao = Muda a formato das partição
+ file -s caminhodaparticao = Informa o filesystem(sistema de arquivo) do partição
+ mkfs.ext(númerodoext) caminhodaparticao = Formata com ext(númerodoext)
+ mkswap caminhodaparticao = Formata a partição como swap, não basta apenas definir o tipo
+ swapon caminhodaparticao = Define a partição como swap do sistema, podendo ser visualizada com o comando cat /proc/swaps
+===parted===
+É um sistema muito semelhante ao fdisk .
+Para entrar basta digitar parted dentro do parted os seguintes comandos abaixo são utilizados.
+ p = lista as partições inclusive o file system
+ resizepart numerodapartição tamanhofinaldapartição = Muda o tamanho da partição, para saber o tamanho da partição é necessário subtrair o End menos o Start que será o tamanho o Size
+ parted -l ou print all = Exibe todas as partições é o tipo de arquivo
+ select /dev/sdb = Seleciona a Partição
+
+===Btrfs===
+-Btrfs - B-tree File System
+
+-Filesystem moderno em constante desenvolvimento
+
+- Foco em Tolerância a Falhas e Facilidade de Administração de reparo
+
+-Desenvolvido por um grupo de empresas: Oracle, Red Hat, Fujitsu, Intel, SUSE, Facebook, etc
+
+-Usado pelo Facebook, TripAdvisor, OpenSUSE, etc
+
+-Multi-Devices FileSystems / RAID
+ Suporta RAID 0,1, 10 (5 e 6 em desenvolvimento)
+-SubVolumes
+ Estrutura dentro de uma partição/volume
+ Pode ser montado separadamente
+
+-Compressão Transparente
+ Compressão pode ser feita diretamente no FS
+ Algoritmos zlib, LZO, ZSTD
+-Snapshot
+ -Foto de um sistema de arquivos
+-Conversão de ext3 para btrfs
+===exFAT===
+-exFAT = Extended FAT, ou FAT64
+
+-Sistema de arquivos otimizado para pen drivers/flash drives e cartões de memória
+
+-Sistema de arquivos padrão para os cartões SDXC maiores que 32GB
+
+- Intermediário entre FAT e o NTFS
+
+- Mais simples e leve que o NTFS
+
+- Permite arquivos maiores que o FAT
+
+- No FAT o limite é 4GB, no exFAT é 16 EB
+
+- No linux é implementado pelos pacotes exfat-fuse e exfat-utils
+
+Para a instalação é necessário instalar os pacotes:
+ apt-get install exfat-fuse exfat-utils
+Depois basta executar o comando abaixo para formar no sistema de arquivo exfat
+ mkfs.exfat caminhodapartição
+No tipo de arquivo ele exibirá como fuseblk
+
+==104.2 Mantendo a Integridade de Sistemas de Arquivos==
+===df===
+ df = Exibe os discos montados no linux
+ df -h = Exibe os discos montados de uma forma mais legível
+ df -a = Exibe todos os discos montados, inclusive os temporários
+ df -h / = Exibe somente as informações da partição /
+ df -i / = Exibe a quantidade de Inodes
+===du===
+ du = Exibe quanto espaço está sendo usado em cada diretório
+ du -a = Exibe quanto espaço está sendo usado em cada diretório e os arquivos
+ du -ah = Exibe quanto espaço está sendo usado em cada diretório e os arquivos de uma forma mais legível
+ du -c = Exibe quanto espaço está sendo usado nos diretórios daquela página
+ du -ahc = Exibe quanto espaço está sendo usado em cada diretório e os arquivos de uma forma mais legível e com o total de cada diretório
+ du -sh = Exibe a quantidade total que tem no diretório em que o comando for executado
+ du -sh * = Exibe a quantidade total que tem nos diretórios que executar o comando
+ du -sh /home = Exibe a quantidade total que tem no diretório /home
+ du -sh /home/* = Exibe a quantidade total que tem nos sub-diretórios /home
+ du -h --max-depth=2 = Exibe a quantidade total de arquivos apenas em dois diretórios
+===fsck===
+ ls -l /sbin/fsck* = Exibe os arquivos da pasta onde contém o fsck
+ fsck /dev/sdb1 = Checa e verifica o sistema de arquivo caso tenha algum problema, o comando só funcionará se a partição estiver desmontada
+ fsck.ext4 /dev/sdb1 = Checa e verifica o sistema de arquivo caso tenha algum problema,, neste caso a partição tem que ser do tipo ext4
+===tune2fs===
+Define um Label(Nome) para a partição
+ tune2fs -L "Nome que deseja" /dev/sda1 = Definirá um LABEL(Nome) para a partição
+ tune2fs -i 1m /dev/sda1 = Muda a checagem no fsck, neste caso a mudança será de 1 mês
+ tune2fs -c 30 /dev/sda1 = Muda a Maximum mount count para 30
+ tune2fs -m1 /dev/sda1 = Reserva 1% do disco para ficar livre
+ tune2fs -j /dev/sda1 = Habilita o Journaling na partição, caso não tenha
+ dumpe2fs -h /dev/sdc2 = Verifica os dados detalhados da partição, neste caso aparecerá o Label(Nome)
+===xfs===
+É necessário instalar os pacotes xfs conforme exemplo abaixo:
+ apt-get install xfs*
+Depois de instalado utilize os comandos para gerenciar o xfs
+ mkfs.xfs caminhodaparticao = Formata com xfs(númerodaparticao)
+ xfs_admin -l /dev/sdb1 = Exibe o nome do label(nome) do xfs
+ xfs_admin -L nomedolabel /dev/sdb1 = Altera o nome do label
+ xfs_admin -L  TI /dev/sdb1 = Muda o nome do Label, neste caso o nome será TI. É necessário que o sistema esteja desmontado
+ xfs_info /dev/sdb1 = Exibe informações da partição em xfs
+ xfs_repair /dev/sdb1  = Realiza a checagem da partição e corrige
+ xfs_db /dev/sdb1  = Realiza o debug na partição
+ xfs_fsr  = Realiza a desfragmentação da partição, é necessário que o disco esteja montado
+
+==104.3 Controle de Montagem e Desmontagem de FS3==
+===mount===
+ mount = Exibe todas as partições que estão montadas
+ mount -a = Monta todas as partições que fica que estão no arquivo /etc/fstab
+ mount /caminhodapartição /caminhoondeseramontadaapartição = Monta a partição
+ mount UUID=794869cf-1493-4dee-81ec-d592548656d9 /caminhoondeseramontadaapartição = Monta a partição com o UUID
+ mount --bind /opt /home/wallisson/documentos = Montará a partição /opt em /home/wallisson/documentos isso faz com que o usuário comum tenha a permissão de acessar aquela pasta
+
+===umount===
+ umount -a = Desmonta tudo que se encontra no /etc/fstab desde que não esteja em uso
+ umount /caminhodapartição = Desmonta a partição
+
+===fstab===
+Ao montar uma partição após a reinicialização ela será desmontada automaticamente, para que não ocorra isso é necessário configurar o arquivo /etc/fstab
+
+Pode ser configurado pelo UUID que é um identificador único do LINUX, para verificar o UUID basta utilizar o comando dumpe2fs /caminhodapartição -h
+
+Configuração Manual, exemplo abaixo:
+ nomedapartição  localondeserámontada tipodefilesystem definiçõesdepermissão     dump 0 = desabilitado  filesystemcheck 
+ /dev/sdb1           /tmp                       auto            defaults                      0              2
+ /dev/sdb2           none                       swap            defaults                      0              0
+ /dev/sr0           /media/cdrom                auto            noauto, users                 0              0 
+ UUID=6839dee4-eef0-4b79-9353-552c8a063d32  none             swap                 sw        0        0
+
+Para montar partições com usuários sem privilegios de administrador é necessário configurar no fstap
+ /dev/sda3           /media/montagem                auto            users               0              0
+
+Posteriormente basta usar o comando
+ mount /dev/sda3
+
+===blkid===
+ blkid = Exibe algumas informações como o UUID, UUID_SUB, Type, Label
+===lsblk===
+ lsblk = Exibe todos os discos e as partições que estão dentro dele
+ lsblk -f = Exibe todas as partições e os tipo de partição, label e o UUID
+===Montagem via systemctl===
+Crie um diretório onde será montado a imagem Ex.: 
+ mkdir -p /media/montagem
+Abra o diretório /lib/systemd/system e crie o arquivo conforme o diretório criado anteriormente 
+ nano media-montagem.mount
+Copie e configure conforme o exemplo abaixo este arquivo:
+
+ [Unit]
+ Description=Pono de Montagem Teste
+
+ [Mount]
+ What=/dev/sdb6
+ Where=/media/montagem
+ Type=xfs
+ Options=defaults
+
+ [Install]
+ WantedBy=multi-user.target
+
+Salve o arquivo e com o mesmo nome do arquivo que foi criado start o serviço, conforme exemplo abaixo:
+ systemctl start media-montagem.mount
+
+Para habilitar ou desabilitar o serviço ao iniciar a máquina, pasta seguir os comandos do [https://wikiwfs.pmh.com.br/index.php/Arquitetura_do_Sistema#systemctl Systemctl]
+
+==104.5 Gerenciamento Permissões e Propriedades de Arquivos==
+
+===Bits de Modos de Acesso===
+ SUID SGID Stick       r w x     r w x     r w x
+  0    0     0         0 0 0     0 0 0     0 0 0
+ Atributos Especiais  Usuários   Grupo    Outros
+===Modo Octal===
+ SUID SGID Stick            r w x              r w x                r w x
+  0    0     0             0 0 0              0 0 0                0 0 0
+ Atributos Especiais       Usuários           Grupo                Outros
+ 000 =0                  111 = 4+2+1 =7   110 = 4+2 =6            100 = 4
+                             rwx              rw-                  r--  
+                                   0764     = -rwxrw-r--
+
+===Permissões===
+Significado do primeiro simbolo dos arquivos, para listar ls -l
+ d = diretório
+ - = arquivo
+ l = link simbólico 
+ c = caractere de dispositivo especial
+ t = somente quem criou o arquivo pode renomear ou apagar, o t minusculo significa que tem o t + x
+ T = somente quem criou o arquivo pode renomear ou apagar, o T minusculo significa que tem o t
+
+Os símbolos seguintes representam
+ r = Leitura
+ w = Escrita
+ x = Execução
+
+Em um diretório as permissões funcionam da seguinte forma:
+ r = Listar
+ w = Criar e remover arquivos dentro do diretório
+ x = Acessar o diretório
+
+===chmod===
+{| class="wikitable"
+|-
+! Alvo !! Operação !! Permissão
+|-
+| u-user(usuário) || + || r-read(Leitura)
+|-
+| g-group(grupo) || - || w-write (Escrita)
+|-
+| o-others(outros) || = || x-execute(Execução)
+|-
+| a-all(todos os acima) ||  || 
+|}
+
+Exemplo
+ -rw-rw-r-- lpi1 suporte arquivo.out
+
+ chmod g-w arquivo.out = -rw-r----
+ chmod a+x arquivo.out = -rwxr-x--x
+ chmod ug+x arquivo.out = -rwxrwxr--
+ chmod o=rw arquivo.out = -rwxrwxrw-
+ chmod -R 644 diretorio = Coloca a mesma permissão em todos os diretórios e subdiretórios
+
+===stat===
+ stat = Exibe as informações de acesso
+===SUID, SGID, Sticky===
+ SUID : O comando passwd (gerenciamento de senhas) roda com SUID configurado para que um usuário comum possa alterar sua própria senha, pois ele não tem permissão para alterar
+ arquivos  como o /etc/shadow - somente o root tem. O programa ping, usado para enviar mensagens ICMP para teste de conectividade, também tem o bit SUID ativado. Para verificarmos se
+ um arquivo possui o bit SUID ativado nas permissões do proprietário, usamos o comando ls -l:
+     -rwsr-xr-x fabio arquivo
+ A permissão de execução do proprietário (x) é substituída por um s ou S
+            s = possui permissão de execução
+            S = não possui permissão de execução
+ Podemos localizar arquivos que possuam o bit SUID ativo com o comando a seguir:
+            find / -perm +4000
+ Usamos o comando chmod para configurar o SUID em um arquivo:
+            chmod 4755 arquivo #permissao 4 = SUID
+ Retirando o bit SUID
+             chmod 0755 arquivo # 0 = Sem bit especial  
+ As permissões são executadas conforme as permissões do dono do arquivo ou diretório do arquivo para conceder a permissão SUID no arquivo que contenha -rwxrwxrwx
+ chmod u+s nomedoarquivo = A permissão ficará -rwsrwxrwx
+ 
+ SGID : Set Group ID - tipo especial de permissões aplicada a arquivos/pastas. Normalmente, quando um programa roda, ele herda permissões de acesso do usuário logado.
+ O SGID é definido para dar permissões temporárias para um usuário executar um programa ou arquivo com as permissões do grupo do arquivo. Para verificarmos se um arquivo possui
+ o bit SGID ativado nas permissões do proprietário, usamos o comando ls -l:
+          -rwxr-sr-x proprietario arquivo
+ A permissão de execução do proprietário (x) é substituída por um s ou S
+            s = possui permissão de execução
+            S = não possui permissão de execução
+ As permissões são executadas conforme as permissões do grupo do arquivo ou diretório do arquivo para conceder a permissão SGID no arquivo que contenha -rwxrwxrwx
+ chmod g+s nomedoarquivo = A permissão ficará -rwxrwsrwx
+ 
+ Sticky : Bit usado em permissões de pastas para evitar a exclusão de seu conteúdo por outro usuários, mesmo que eles tenham a permissão de escrita na pasta. Somente
+ o proprietário do arquivo e o root podem excluir arquivos em uma pasta que tenha o Sticky bit ativado.
+ Usamos o comando chmod para configurar o Sticky em uma pasta:
+         chmod 1757 diretório #permissao 1 = Sticky
+ Para verificarmos se uma pasta possui o bit Sticky ativado nas permissões dos outros, usamos o comando ls -l:
+             -rwxr-xrwt proprietario pasta 
+ A permissão de execução do proprietário (x) é substituída por um t ou T
+            t = possui permissão de execução
+            T = não possui permissão de execução
+
+ A permissão é referenciada com o t no qual somente quem criou o arquivo pode renomear ou apagar no arquivo que contenha -rwxrwxrwx
+ chmod +t nomedoarquivo = A permissão ficará -rwxrwsrwxt
+
+===umask===
+Permissão padrão, ou base, aplicada quando um novo arquivo ou pasta são criados. Geralmente o Umask é  022(0022), para saber a umask basta utilizar o comando
+ umask = Visualiza no modo octal
+ umask -S = Visualiza no modo simbólico 
+O número do umask é subtraido por 7777 para diretórios e 6666 para arquivos
+ Exemplo.: O número 0022 significa que para arquivos é  6666 - 0022 e para diretórios é 7777-0022 e esta será a permissão
+Para mudar o umask:
+ umask 0022 = Mudar o umask para 0022
+
+===chown===
+ chown nomedousuario nomedoarquivo ou diretorio = Muda o proprietário do usuário
+ chown nomedousuario:nomedogrupo nomedoarquivo ou diretorio = Muda o proprietário do usuário ou grupo
+ chown nomedousuario.nomedogrupo nomedoarquivo ou diretorio = Muda o proprietário do usuário ou grupo
+ chown :nomedogrupo nomedoarquivo ou diretorio = Muda o proprietário do grupo
+ chown .nomedogrupo nomedoarquivo ou diretorio = Muda o proprietário do grupo
+ chown -R nomedousuario diretorio = Muda o proprietário do usuário do diretório, incluindo subdiretórios
+
+===chgrp===
+ chgrp nomedogrupo diretorio ou nomedoarquivo = Muda o grupo 
+ chgrp -R nomedogrupo diretorio = Muda o grupo dos diretórios e subdiretórios
+
+==104.6 Criando e Alterando Links ==
+===ln===
+ ln arquivodeorigem novodolink = Cria um link hard, o link hard somente poderá ser criado dentro de uma mesma partição, ele é um apontamento para o mesmo inode
+ ln -s nomedoarquivo link-simbolico = Cria um link simbólico, sempre nas permissões aparecerá um -l, o inode é diferente
+
+==104.7 Encontrando Arquivos de Sistema e Sua localização Correta==
+FHS - FileSystem Hierarchy Standard - Hierarquia Padrão do Sistema de Arquivos
+
+Padrão de localização de arquivos utilizado pela maioria das distribuições Linux
+
+===Diretorios Obrigatoriamente em /===
+{| class="wikitable"
+|-
+! Diretório !! Finalidade !! Exemplo
+|-
+| /bin || Programas críticos / Todos Usuários || cp, ls, kill, rm
+|-
+| /sbin || Programas críticos / SysAdmin|| fdisk, fsck, mkfs, quotaon
+|-
+| /etc || Arquivos de configuração do sistema || passwd, inittab, profile
+|-
+| /lib || Bibliotecas e Módulos Kernel || 
+|-
+| /mnt e /media|| Pontos de montagem de media || /mnt/dvd, /media/cdrom
+|-
+| /proc e /sys || Informações de Hardware e Processos|| interrupts, cpu
+|-
+| /dev|| Dispositivos e Arquivos Especiais || sda, sr0, tty
+|}
+
+===Diretorios que podem ser montados===
+{| class="wikitable"
+|-
+! Diretório !! Finalidade !! Exemplo
+|-
+| /root|| Diretório padrão do usuário root || 
+|-
+| /boot || Arquivos de configuração do bootloader, imagens de kernel e initd || 
+|-
+| /tmp || Arquivos temporários || 
+|-
+| /home ||Diretórios e Arquivos dos usuários || 
+|-
+| /var || Arquivos dinâmicos com logs, filas, etc || /var/log, /var/mail
+|-
+| /usr|| Instalação de programas no Linux. Normalmente não críticos || /usr/bin, /usr/lib, /usr/sbin
+|-
+| /opt || Instalações de Aplicações em Geral|| 
+|}
+
+===/USR===
+{| class="wikitable"
+|-
+! Diretório !! Finalidade !! Exemplo
+|-
+| /usr/local || Arquivos que o sysadmin instala localmente. || 
+|-
+| /usr/X11R6 || Arquivos referentes a interface grática || 
+|-
+| /usr/bin || Comandos não essenciais. Todos usuários. || head, du, dpkg, nice
+|-
+| /usr/sbin || Comandos não essenciais. Sysadmin || edquota, xfs_info, useradd
+|-
+| /usr/lib || Bibliotecas de Programas || 
+|-
+| /usr/share/man || Fontes do man || 
+|}
