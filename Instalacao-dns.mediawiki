@@ -1,0 +1,258 @@
+==DNS MASTER - Principal ==
+===Dados do Servidor DNS===
+Nome do host : ns1
+O IP do servidor será: 172.16.1.2
+
+O nome do servidor DNS será: empresax.com.br
+
+Servidor Web: wikiwfs.pmh.com.br , IP: 192.168.110.112
+
+===configuração arquivo host ===
+Nome do host : ns1
+O IP do servidor será: 172.16.1.2
+
+O nome do servidor DNS será: empresax.com.br
+
+Servidor Web: wikiwfs.pmh.com.br , IP: 192.168.110.112
+
+===Dependencias===
+ apt-get install bind9
+
+===Verificar a porta===
+ cat /etc/services | grep domain
+
+===Vefifique quem são os servidores DNS===
+ host -t NS empresax.com.br
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 172.16.1.2
+ netmask 24
+ network 172.16.1.0 
+ gateway 172.16.1.1
+
+ #Configuracao de IPv6
+ iface enp0s3 inet6 static
+ address 2001:db8:acad:cafe::2
+ netmask 64
+
+===Configurar DNS ===
+Vá em nano /etc/resolv.conf e altere para:
+
+search empresax.com.br
+nameserver 127.0.0.1
+
+Este servidor irá realizar uma consulta em si próprio.
+
+===Configurar arquivo Host===
+Para configurar o arquivo host basta ir em nano /etc/hosts
+
+127.0.0.1	localhost
+
+127.0.1.1	TIWIFI
+
+192.168.1.150 empresax.com.br empresax
+
+=== Configuracao de Zona do DNS no named.conf===
+Entre no endereço cd /etc/bind faça um backup do arquivo original cp named.conf  named.conf.bkp, crie uma pasta com nome interna mkdir interna e depois digite comando abaixo:
+ nano named.conf 
+Com o arquivo aberto apague tudo que contém no mesmo e copie os dados abaixo, Em options na parte de forwarders servirá para buscar em outro servidor dns caso ele não resolva neste. Na nossa configuração o dns que será procura é o 8.8.8.8 que é o do google.
+ options {
+        directory "/var/cache/bind";
+         forwarders {
+                8.8.8.8;
+         };
+        dnssec-validation auto;
+        listen-on-v6 { any; };
+ };
+
+Aqui são configurado as zonas padrão do bind
+ zone "." {        type hint;  file "/usr/share/dns/root.hints";};
+
+ zone "localhost" {        type master; file "/etc/bind/db.local"; };
+
+ zone "127.in-addr.arpa" { type master; file "/etc/bind/db.127"; };
+
+ zone "0.in-addr.arpa" {       type master; file "/etc/bind/db.0"; };
+
+ zone "255.in-addr.arpa" {  type master;    file "/etc/bind/db.255"; };
+
+Já aqui será configurado as nossas zonas a direta e a reversa, veja que elas estão apontado para um arquivo onde configuraremos os ips:
+ //Zona de Pesquisa direta
+ zone "empresax.com.br" {      type master; file "/etc/bind/interna/empresax.com.br.direto";
+ allow-transfer {172.16.1.3; };
+  notify yes;
+  also-notify {172.16.1.3; };
+    };
+
+  zone "wikiwfs.pmh.com.br" { type master; file "/etc/bind/interna/wikiwfs.pmh.com.br.direto"; };
+
+Está zona fica o ip reverso. Note que o ip 172.16.1 está ao contrário
+ //Zona de pesquisa reversa ipv4
+ zone "1.16.172.in-addr.arpa" { type master; file "/etc/bind/interna/empresax.com.br.reverso";
+ allow-transfer {172.16.1.3; };
+ notify yes;
+ also-notify {172.16.1.3; };
+ };
+
+Está zona fica o ipv6 reverso. Note que o ip 172.16.1 está ao contrário
+ //Zona de pesquisa reversa ipv6
+ zone "e.f.a.c.d.a.c.a.8.b.d.0.1.0.0.2.ip6.arpa"{
+        type master;
+        file "/etc/bind/interna/empresax.com.br.reverso.ipv6";
+        allow-transfer {2001:db8:acad:cafe::3 ; };
+        notify yes;
+        also-notify {2001:db8:acad:cafe::3 ; };
+  };
+
+=== Configuracao de Zona do DNS direto===
+Crie um arquivo no caminho mkdir /etc/bind/interna/ com o nome empresax.com.br.direto
+ $TTL 1D 
+ @       IN SOA ns1.empresax.com.br. admin.empresax.com.br. (
+      202005012    ; Serial
+      3H           ; Refresh
+      15M          ; Retry
+      1W           ; Expire
+      1D )         ; Negative Cache TTL
+ @  IN  NS ns1.empresax.com.br.
+ @  IN  NS ns2.empresax.com.br.
+ ;Exemplo servidor SMTP
+ ; @ IN  MX     2       mail.empresax.com.br.
+ ;;Servers
+ ;Registros IPv4    
+ firewall            IN    A        172.16.1.1
+ dhcp 	             IN    CNAME    firewall
+ ns1                 IN	   A        172.16.1.2
+ ns2                 IN    A        172.16.1.3
+ ; Registros IPv6
+ firewall            IN    AAAA 2001:db8:acad:cafe::1
+ ns1                 IN    AAAA 2001:db8:acad:cafe::2
+ ns2                 IN    AAAA 2001:db8:acad:cafe::3
+ ;;;Workstation
+ ws-linux            IN    A    172.16.1.100
+ ws-windows          IN    A    172.16.1.101
+
+=== Configuracao de Zona do DNS reverso===
+Crie um arquivo no caminho /etc/bind/interna/ com o nome empresax.com.br.reverso
+  
+ $TTL 1D
+ @       IN      SOA     ns1.empresax.com.br. admin.empresax.com.br. (
+                202005011       ;Serial
+                3H              ;Refresh
+                15M             ;Retry
+                1W              ; Expire
+                1D )            ; Negative cache TTL
+ @       IN      NS      ns1.empresax.com.br.
+ @       IN      NS      ns2.empresax.com.br.
+ ;Servers
+ ; O 1 e o 2 significa o final do ip, no nosso caso o ip do firewall e
+ ; 172.16.1.1 e o servidor dns o ns1 e 172.168.1.2
+ 1       IN      PTR     firewall.empresax.com.br.
+ 2       IN      PTR     ns1.empresax.com.br.
+ 3       IN      PTR     ns2.empresax.com.br.
+ ; O 100 e o 200 significa o final do ip, no nosso caso o ips da maquinas
+ ; 172.16.1.100 e a ws-linux e  o ws-window e 172.16.1.101
+ ;Workstation
+ 100     IN      PTR     ws-linux.empresax.com.br.
+ 101     IN      PTR     ws-windows.empresax.com.br.
+
+=== Configuracao de Zona do DNS reverso IPv6===
+Crie um arquivo no caminho /etc/bind/interna/ com o nome empresax.com.br.reverso.ipv6
+ $TTL 1D
+ @	IN	SOA	ns1.empresax.com.br. admin.empresax.com.br. (
+                2019121801	; Serial
+                3H	; Refresh
+                15M	; Retry
+                1W	; Expire
+                1D )	; Negative cache TTL
+ @	IN	NS	ns1.empresax.com.br.
+ @	IN	NS	ns3.empresax.com.br.
+ 1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0	IN	PTR	firewall.empresax.com.br.
+ 2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0 IN	PTR	ns1.empresax.com.br.
+ 3.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0 IN	PTR	ns2.empresax.com.br.
+
+=== Configuracao do log===
+Para configurar o log é necessário criar um pasta no caminho /var/log, vamos criar a pasta named  com o comando mkdir -r /var/log/named , após criar esta pasta 
+
+ logging {
+       channel log_bind {
+       file "/var/log/named/bind.log" versions 10 size 1000K;
+       print-time yes;
+       print-category yes;
+       print-severity yes;
+       severity debug 2;
+ } ;
+       category default      { log_bind ; } ;
+       category general      { log_bind ; } ;
+       category security     { log_bind ; } ;
+       category config       { log_bind ; } ;
+       category resolver     { log_bind ; } ;
+       category xfer-in      { log_bind ; } ;
+       category xfer-out     { log_bind ; } ;
+       category notify       { log_bind ; } ;
+       category client       { log_bind ; } ;
+       category update       { log_bind ; } ;
+       category network      { log_bind ; } ;
+       category lame-servers { log_bind ; } ;
+ } ;
+
+===Verificando se os arquivos estão corretos===
+Para verificar se não há erro no arquivo de configuração, execute o comando abaixo:
+ named-checkconf named.conf
+Para verificar se as zonas de configurações estão configuradas corretamente, execute o comando abaixo:
+ named-checkzone empresax.com.br interna/empresax.com.br.direto
+
+==DNS SLAVE - Secundario ==
+
+===Configurar IP Estático===
+Vá arquivo nano /etc/network/interfaces e configure o ip estático como no exemplo abaixo:
+ 
+ auto lo
+ iface lo inet loopback
+ 
+ #Configuracao de IPv4
+ auto enp0s3
+ iface enp0s3 inet static
+ address 172.16.1.3
+ netmask 24
+ network 172.16.1.0 
+ gateway 172.16.1.1
+
+ #Configuracao de IPv6
+ iface enp0s3 inet6 static
+ address 2001:db8:acad:cafe::3
+ netmask 64
+===Arquivo Host===
+127.0.0.1       localhost
+127.0.1.1       ns2.empresax.com.br     ns2   
+
+===Configuracao arquivo named.conf.local === 
+No servidor que será o slave copie e cole os arquivos abaixo para o local named.conf.local 
+ //Zona de Pesquisa direta
+ zone "empresax.com.br" {
+      type slave;
+      file "/var/cache/bind/empresax.com.br.direto";
+      masters {172.16.1.2; };
+  };
+
+ //Zona de pesquisa reversa
+ zone "1.16.172.in-addr.arpa" IN { type slave; file "/var/cache/bind/empresax.com.br.reverso";
+     masters {172.16.1.2; };
+ };
+
+ //Zona de Pesquisa reversa IPv6
+ zone "e.f.a.c.d.a.c.a.8.b.d.0.1.0.0.2.ip6.arpa" { type slave; file "/var/cache/bind/empresax.com.br.reverso.ipv6";
+     masters {2001:db8:acad:cafe::2; };
+ };
+
+=== Verificacao se os arquivos forao importados===
+Para verificar basta olhar no diretorio /var/cache/bind/
+ ls /var/cache/bind
+É necessário ter três arquivos
