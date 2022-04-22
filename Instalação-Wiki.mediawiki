@@ -1,0 +1,63 @@
+==Instação Certificado Auto Assinado==
+Primeiro execute o procedimento do link abaixo:
+ * [https://wikiwfs.pmh.com.br/index.php/Certificado_autoassinado_apache2 Certificado_Autoassinado_Apache2]
+Após executar esse comando siga para o segundo passo.
+
+==Baixe a Wikimedia==
+
+ wget https://releases.wikimedia.org/mediawiki/1.34/mediawiki-1.34.0.tar.gz
+Extraia os arquivos 
+ tar -xvzf /tmp/mediawiki-*.tar.gz
+Crie uma Pasta com o nome de media wiki  
+ mkdir -p /var/www/html/mediawiki
+Mova os arquivos 
+ mv mediawiki-*/* /var/www/html/mediawiki
+
+==Configuração Mysql==
+Entre no diretório
+ cd /tmp
+Abra o nano ex.: '''nano script.sql''' copie os dados abaixo, salve e saia. 
+
+ USE mysql;
+ #=============================================
+ #Usuario .....: wiki
+ #Senha .......: 102030
+ #Base ........: wikidb
+ #=============================================
+ CREATE DATABASE wikidb;
+ CREATE USER 'wiki'@'localhost' IDENTIFIED BY '102030';
+ GRANT ALL PRIVILEGES ON wikidb.* TO 'wiki'@'localhost' WITH GRANT OPTION;
+ GRANT FILE ON *.* TO 'wiki'@'localhost';
+ FLUSH PRIVILEGES;
+
+Execute o comando:
+
+ mysql -u root -p102030 < script.sql
+
+Restarte o Apache o Mysql
+ /etc/init.d/apache2 restacdrt
+ /etc/init.d/mysql restart
+
+==Mudança de Portas, opcional==
+Caso queira mudar a porta siga o tutorial no abaixo:
+ [https://wikiwfs.pmh.com.br/index.php/Configurar_porta Configurando_Porta]
+
+==Configurar arquivos hosts==
+Agora configure o arquivo host, realize a configuração tanto na máquina servidor quanto na máquina cliente, abra o arquivo abaixo:
+
+ nano /etc/hosts
+Abrirá uma página conforme semelhante a página abaixo:
+ 127.0.0.1       localhost
+ # The following lines are desirable for IPv6 capable hosts
+ ::1     localhost ip6-localhost ip6-loopback
+ ff02::1 ip6-allnodes
+ ff02::2 ip6-allrouters
+
+Adicione o ip o dns e o nome do seu site
+Abrirá uma página conforme semelhante a página abaixo:
+ 127.0.0.1       localhost
+ '''192.168.110.101 wikiteste.pmh.com.br wikiteste'''
+ # The following lines are desirable for IPv6 capable hosts
+ ::1     localhost ip6-localhost ip6-loopback
+ ff02::1 ip6-allnodes
+ ff02::2 ip6-allrouters
