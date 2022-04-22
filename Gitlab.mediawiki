@@ -1,0 +1,158 @@
+=Instalação Rápida do GitLab=
+==Requisitos ==
+ 1 Servidor Linux
+ HD 120
+ RAM 8GB
+ 2 CPUs
+==Instalando GitLab no Ubuntu 18.04==
+Configurando o 
+ dpkg-reconfigure tzdata
+Adicionando nome o /etc/hosts
+ echo "192.168.X.X  git.domain.com" >>/etc/hosts
+Instalando pacotes
+ apt-get update
+ apt-get install -y ca-certificates curl openssh-server postfix
+ apt-get install -y apt-transport-https gnupg2 software-properties-common
+Depois Instale os arquivos
+
+ cd /tmp
+ wget https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh
+ sudo bash script.deb.sh
+ sudo apt install gitlab-ce
+Desative o Letencrypt
+ sed -i "s|# letsencrypt\['enable'\] = nil|letsencrypt\['enable'\] = false|" /etc/gitlab/gitlab.rb
+Depois execute o 
+ apt-get update && apt-get -f install
+Recofigure e inicie o serviço o gitlab
+ gitlab-ctl reconfigure
+ gitlab-ctl restart
+==Instalando Certificado SSL==
+Remova os certificados
+ rm -f /etc/gitlab/ssl/*.crt /etc/gitlab/ssl/*.key
+Crie a pasta (caso não tenha sido criada)
+ mkdir -p /etc/gitlab/ssl/
+Entre na pasta
+ cd /etc/gitlab/ssl/
+Gere o certificado por 10 anos
+ FQDN=gitlab.wfs.com.br
+ DOMAIN=wfs.com.br
+
+ cd /etc/gitlab/ssl/
+ openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -nodes \
+   -keyout gitlab.key -out gitlab.crt \
+    -subj "/C=BR/ST=DF/L=Brasilia/O=WFS/CN=$DOMAIN" \
+   -addext "subjectAltName=DNS:*.$DOMAIN"
+
+
+ chmod 755 /etc/gitlab/ssl
+ chmod 600 /etc/gitlab/ssl/*.crt /etc/gitlab/ssl/*.key
+ cp /etc/gitlab/ssl/*.crt /usr/local/share/ca-certificates/
+
+ update-ca-certificates
+ gitlab-ctl reconfigure
+
+==Configurando o arquivo /etc/gitlab/gitlab.rb==
+Acesso o arquivo nano /etc/gitlab/gitlab.rb e alteres as seguintes linhas
+ external_url 'https://gitlab.wfs.com.br'
+ nginx['enable'] = true
+ nginx['client_max_body_size'] = '250m'
+ nginx['redirect_http_to_https'] = true
+ nginx['redirect_http_to_https_port'] = 80
+ nginx['ssl_certificate'] = "/etc/gitlab/ssl/gitlab.crt"
+ nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab.key"
+ nginx['ssl_protocols'] = "TLSv1.2 TLSv1.3"
+Depois reconfigure o serviço e restart
+ gitlab-ctl reconfigure
+ gitlab-ctl restart
+==Senha==
+Para adicinar a senha digite o comando 
+ gitlab-rake "gitlab:password:reset"
+Irá pedir o usuário
+ root
+E senha com mais de 8 caracteres
+==Comando Importantes==
+ gitlab-rake  gitlab:env:info = Exibe a versão e outras informações do gitlab
+ gitlab-rake  cache:clear = Limpa o cache do gitlab
+
+==Configurações do GitLab Web==
+ Desativar opção de cadastrar novo usuário = Menu->Admin->Settings->General->Sign-up restrictions->Sign-up enabled->Desmarcar-Salvar
+==Configurando LDAP por grupo==
+Crie um grupo chamado gitlab e adicione quem irá utilizar o gitlab
+Digite as seguintes configurações dentro do arquivo 
+ nano /etc/gitlab/gitlab.rb 
+Configure conforme exemplo:
+ 
+ gitlab_rails['ldap_enabled'] = true
+ gitlab_rails['prevent_ldap_sign_in'] = false
+
+ gitlab_rails['ldap_servers'] = YAML.load <<-'EOS'
+   main: # 'main' is the GitLab 'provider ID' of this LDAP server
+     label: 'LDAP'
+     host: '10.10.10.2'
+     port: 389
+     uid: 'sAMAccountName'
+     bind_dn: 'ldapintegracao@wfs.com.br'
+     password: 'Flamengo@2019!'
+     encryption: 'plain' # "start_tls" or "simple_tls" or "plain"
+     verify_certificates: false
+     smartcard_auth: false
+     active_directory: true
+     allow_username_or_email_login: true
+     lowercase_usernames: false
+     block_auto_created_users: false
+     base: 'dc=wfs,dc=com,dc=br'
+     user_filter: '(memberOf=cn=gitlab,ou=usuarioscomuns,ou=wfs,dc=wfs,dc=com,dc=br)'
+     attributes:
+       username: ['uid', 'userid', 'sAMAccountName']
+       email:    ['mail', 'email', 'userPrincipalName']
+       name:       'cn'
+       first_name: 'givenName'
+       last_name:  'sn'
+       ## EE only
+      #group_base: ''
+      #admin_group: ''
+      #sync_ssh_keys: false
+ EOS
+
+==Instalar e configurar o Gitlab Runner==
+Instale o Docker
+ apt-get update
+ apt-get upgrade
+ apt-get install -y apt-transport-https ca-certificates curl software-properties-common docker.io socat
+ systemctl start docker
+ systemctl enable docker
+Baixe o Runner
+ curl -#kL -o /usr/local/bin/gitlab-runner https://gitlab-runner-downloads.s3.amazonaws.com/latest/binaries/gitlab-runner-linux-amd64
+Dê permissão na pasta
+ chmod +x /usr/local/bin/gitlab-runner
+Adicione um usuário:
+ useradd --comment 'GitLab Runner' --create-home gitlab-runner --shell /bin/bash
+ gitlab-runner install --user=gitlab-runner --working-directory=/home/gitlab-runner
+Crie a pasta para os certificados
+ mkdir -p /etc/gitlab-runner/certs/
+Baixe o certificado 
+ openssl s_client -showcerts -connect gitlab.wfs.com.br:443 < /dev/null 2>/dev/null | openssl x509 -outform PEM > /etc/gitlab runner/certs/gitlab.wfs.com.br.crt
+Copie o certificado para a pasta de certificados compartilhados
+ cp /etc/gitlab-runner/certs/gitlab.wfs.com.br.crt /usr/local/share/ca-certificates/
+Atualize os certificados
+ update-ca-certificates
+Restarte o serviço do Runner
+ gitlab-runner start
+ gitlab-runner verify
+Depois Registre o Gitlarunner no Gitlab
+ gitlab-runner register --tls-ca-file="/etc/gitlab-runner/certs/gitlab.wfs.com.br.crt"
+ 
+ Enter the GitLab instance URL (for example, https://gitlab.com/):
+ https://gitlab.wfs.com.br/
+ Enter the registration token:
+ _bHcFH31WLFDFks8ae9f O Token tem que pegar no gitlab em admin> Overview -> Runners
+ Enter a description for the runner:
+ [K8S-2]: Runner Ubuntu
+ Enter tags for the runner (comma-separated):
+ build
+ Registering runner... succeeded                     runner=_bHcFH31
+ Enter an executor: custom, shell, ssh, virtualbox, kubernetes, docker, docker-ssh, parallels, docker+machine, docker-ssh+machine:
+ docker
+ Enter the default Docker image (for example, ruby:2.6):
+ docker
+ Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
