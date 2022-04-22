@@ -1,0 +1,10 @@
+==Instalado Workbench==
+  Baixe o Repositório
+ Link: https://dev.mysql.com/downloads/repo/apt/
+
+Instale
+ dpkg -i nomedodoarquivobaixo
+Atualize o linux
+ apt-get update && apt-get upgrade
+Instale o Workbench 
+ apt-get install mysql-workbench-community
