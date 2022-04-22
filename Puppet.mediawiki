@@ -1,0 +1,423 @@
+=Instalação Puppet Server Ubuntu Server 18.04 =
+==Nome do host==
+ nano /etc/hostname
+ puppetmaster
+==No /etc/hosts==
+ nano /etc/hosts
+ 127.0.0.1 localhost
+ 127.0.1.1 puppetmaster
+ 192.168.0.225 puppetmaster.wfs.com.br
+==Instalação Puppet Server ==
+ sudo su
+ cd /tmp
+ wget http://apt.puppetlabs.com/puppet5-release-bionic.deb
+ dpkg -i puppet5-release-bionic.deb
+ apt-get update
+
+ apt-get install -y puppet-agent puppetserver
+ export PATH=/opt/puppetlabs/bin:$PATH
+ echo "export PATH=/opt/puppetlabs/bin:\$PATH" >> /etc/bash.bashrc
+Para verificar a versão:
+ puppet --version
+== Configurando o Puppet Server ==
+No arquivo /etc/puppetlabs/puppet/puppet.conf da máquina (puppetmaster), adicione as linhas abaixo.
+ [master]
+ vardir = /opt/puppetlabs/server/data/puppetserver
+ logdir = /var/log/puppetlabs/puppetserver
+ rundir = /var/run/puppetlabs/puppetserver
+ pidfile = /var/run/puppetlabs/puppetserver/puppetserver.pid
+ codedir = /etc/puppetlabs/code
+
+ [main]
+ certname = puppetmaster.wfs.com.br
+ server = puppetmaster.wfs.com.br
+ environment = production 
+
+ [agent]
+ report = true
+ pluginsync = true
+Altere as configurações de memória do Java a ser usado pelo PuppetServer. Edite o arquivo /etc/default/puppetserver.
+ JAVA_ARGS="-Xms256m -Xmx512m"
+Por padrão são alocados 2GB de memória RAM para executar o PuppetServer, mas com esta configuração, será alocado  512 MB (no máximo) e 256 MB (no mínimo) para  uso exclusivo da JVM (Java Virtual Machine) usada pelo PuppetServer. Altere os valores conforme a disponibilidade de memória do servidor PuppetServer. Em seguida reinicie o serviço
+ systemctl restart puppet
+==Gere os certificados==
+Na máquina PuppetMaster, gere um certificado e reinicie os serviço com os comandos abaixo?
+ puppetserver ca sign --certname puppetagent.wfs.com.br
+ puppet resource service puppetserver ensure=running enable=true
+
+=Instalação Puppet Agent Ubuntu Server 18.04 =
+==Nome do host==
+ nano /etc/hostname
+ puppetagent
+
+==No /etc/hosts==
+ nano /etc/hosts
+ 127.0.0.1 localhost
+ 127.0.1.1 puppetagent
+ 192.168.0.225 puppetmaster.wfs.com.br puppetmaster
+ 192.168.0.226 puppetagent.wfs.com.br puppetagent
+==Instalação Puppet Agent==
+ sudo su
+ cd /tmp
+ wget http://apt.puppetlabs.com/puppet6-release-bionic.deb
+ dpkg -i puppet6-release-bionic.deb
+ apt-get update
+
+ apt-get -y install puppet-agent
+ export PATH=/opt/puppetlabs/bin:$PATH
+ echo "export PATH=/opt/puppetlabs/bin:\$PATH" >> /etc/bash.bashrc
+Para verificar a versão:
+ puppet --version
+
+== Configurando o Puppet Agent ==
+No arquivo /etc/puppetlabs/puppet/puppet.conf da máquina (puppetagent), adicione as linhas abaixo.
+ [main]
+ certname = puppetagent.wfs.com.br
+ server = puppetmaster.wfs.com.br
+ environment = production
+
+ [agent]
+ report = true
+ pluginsync = true
+
+=Gerar uma solicitação de assinatura de certificado=
+Nas máquinas que possuem apenas o puppet-agent, 
+gere uma solicitação de assinatura de certificado com o comando abaixo.
+ puppet agent -t
+No servidor Puppet-Server aparecerá a solicitação de assinatura para cada máquina que tem apenas o Puppet-Agent. User o comando abaixo para visualizar as solicitações de assinatura do certificado.
+ puppetserver ca list
+Assine cada certificado usando os comandos abaixo.
+ puppetserver ca sign --certname puppetagent.wfs.com.br
+=Removendo um certificado=
+No servidor digite o seguinte comando para apagar o certificado da máquina agente 
+ puppetserver ca clean --certname puppetagent.wfs.com.br
+Para todos os arquivos da máquina agente, para saber o diretorio digite: 
+ puppet config print ssldir
+Entre no caminho 
+ cd /etc/puppetlabs/puppet/ssl/
+Remova todos os itens da pasta:
+ rm -rf *
+Para gerar novamente os certificados 
+ puppet agent -t
+É necessário assinar na máquina Server
+ puppetserver ca sign --certname puppetagent.wfs.com.br
+Depois execute o comando na máquina agente
+  puppet agent -t
+
+=Executar comando na Server e Agent=
+Agora execute o comando abaixo, em cada máquina (Puppet-Server e Puppet-Agent). 
+Este comando irá iniciar o puppet-agent e habilitá-lo para ser executado após o boot do sistema operacional
+ puppet resource service puppet ensure=running enable=true
+
+=Avisos=
+- Procure manter a hora do sistema de cada máquina corretamente configurada utilizando NTP, para evitar problemas na assinatura de certificados, entre outros.
+
+- A porta 8140/TCP do servidor PuppetServer precisa estar acessível para as demais máquinas.
+
+- Os binários e libs do Puppet 5.x ficam, por padrão, dentro do diretório /opt/puppetlabs/bin.
+
+- Os arquivos de configuração ficam, por padrão, dentro do diretório /etc/puppetlabs/.
+
+- As solicitações de assinatura de certificados no Puppet-Server ficam em: /etc/puppetlabs/puppet/ssl/ca/requests/
+
+- No Puppet-Agent, os certificados assinados ficam em: /etc/puppetlabs/puppet/ssl/
+
+-Se precisar refazer a assinatura de certificados no host que tem o puppet-agent é só apagar os arquivos e sub-diretórios que ficam em: /etc/puppetlabs/puppet/ssl/.
+
+- Se precisar revogar os certificados assinados no PuppetServer de um host cliente (puppet1, por exemplo) é só usar o comando: puppet cert - clean puppet1.domain.com.br (por exemplo).
+
+- O log do puppetserver fica em /var/log/puppetlabs/puppetserver/puppetserver.log e /var/log/puppetlabs/puppetserver/puppetserver-daemon.log
+
+- O log do puppet-agent fica em /var/log/syslog e /var/log/puppetlabs/puppet.
+=Instalando o puppetdb=
+==Dependencias==
+Instale o postgresql
+ apt-get update && apt-get install postgresql 
+==Alteração Postgresql==
+Altere o arquivo pg_hba.conf
+ nano /etc/postgresql/10/main/pg_hba.conf
+Conforme exemplo abaixo: 
+ # Database administrative login by Unix domain socket
+ local   all             postgres                                trust
+ #
+ # TYPE  DATABASE        USER            ADDRESS                 METHOD
+ #
+ # "local" is for Unix domain socket connections only
+ local   all             all                                     trust
+ # IPv4 local connections:
+ host    all             all             127.0.0.1/32            trust
+ # IPv6 local connections:
+ host    all             all             ::1/128                 trust
+
+E o arquivo
+   nano /etc/postgresql/10/main/postgresql.conf
+Configure conforme exemplo:  
+ # - Connection Settings -
+ #
+ listen_addresses = 'localhost'          # what IP address(es) to listen on;
+ #                                       # comma-separated list of addresses;
+ #                                       # defaults to 'localhost'; use '*' for all
+ #                                       # (change requires restart)
+ port = 5432                             # (change requires restart)
+ max_connections = 100                   # (change requires restart)
+==Criando o banco de dados==
+Para criar o banco execute os comandos abaixo 
+ cd /tmp
+ su postgres
+ createdb puppetdb
+ createuser -a -d -E -P puppetdb
+ exit
+==Instalando o puppetdb==
+ puppet resource package puppetdb ensure=latest
+Altere o arquivo  com os seguintes dados:
+ [database]
+ classname = org.postgresql.Driver
+ subprotocol = postgresql
+ subname = //127.0.0.1:5432/puppetdb
+ username = puppetdb
+ # A senha deve preecher os requisitos mínimos do java
+ password = Estudos@123!
+ log-slow-statements = 10
+==Editando o jetty.ini==
+Edite o arquivo:
+ nano /etc/puppetlabs/puppetdb/conf.d/jetty.ini    
+Conforme exemplo abaixo: 
+ [jetty]
+ host = 0.0.0.0
+ port = 8080
+ ssl-host = 0.0.0.0
+ ssl-port = 8081
+Gere os certificados
+ puppetdb ssl-setup
+Reinicie o serviço
+ systemctl restart puppetdb
+==Instalando o puppetdb-termine==
+Instale com o comando:
+ puppet resource package puppet-termini ensure=latest
+Crie um arquivo 
+ nano /etc/puppetlabs/puppet/puppetdb.conf
+E coloque conforme o servidor master 
+ [main]
+ server_urls = https://puppetmaster.wfs.com.br:8081
+Edite o arquivo 
+ nano /etc/puppetlabs/puppet/puppet.conf
+Conforme exemplo abaixo:
+ [master]
+ dns_alt_names = puppetmaster,puppetdb,puppetmaster.wfs.com.br
+ storeconfigs = true
+ storeconfigs_backend = puppetdb
+ reports = puppetdb
+ reportstore = /var/log/puppetlabs/puppet
+
+Crie um arquivo 
+ nano /etc/puppetlabs/puppet/routes.yaml
+Adicione as seguintes informações
+ ---
+ master:
+   facts:
+     terminus: puppetdb
+     cache: yaml
+
+==Atribua as permissões==
+ chown -R puppet:puppet `puppet config print confdir`
+Reinicie o puppet server
+ systemctl restart puppetserver.service
+Configure o puppetdb para iniciar no boot do sistema operacional:
+ puppet resource service puppetdb ensure=running enable=true
+O arquivo de log fica no diretorio
+ /var/log/puppetlabs/puppetdb
+O puppetdb ficará acesso no endereço 
+Sem ssl
+ http://puppetmaster.wfs.com.br:8081/
+Com ssl 
+ https://puppetmaster.wfs.com.br:8081/
+
+=Comandos=
+==Servidor==
+ puppetserver ca list = Exibe um certificado que não foi assinado
+ puppetserver ca sign --certname puppetagent.wfs.com.br = Assina um certificado
+ puppetserver ca list --all = Exibe todos os certificados
+ puppet agent -t --server puppetmaster.wfs.com.br = Verifica se o servidor master está funcionado
+ puppetserver ca clean --certname puppetagent.wfs.com.br = Remove o certificado da máquina client do server
+ puppet parser validate oimundo.pp = Verifica se existe algum erro, neste caso no arquivo oimundo.pp
+ puppet apply --noop hello.pp = Simula a execução do arquivo
+
+== Client==
+ puppet config print ssldir = exibe o diretorio onde ficam os certificados
+
+=Puppet Resource=
+ puppet describe user | more  = Descreve o manual das configurações de criação de usuário
+ puppet resource user bob ensure=present  = cria um usuário chamado bob
+ puppet resource user bob = Exibe todos os usuários
+ puppet resource user bob = Exibe os dados do usuário bob
+ puppet describe --list = Exibe uma lista de resource reconhecida pelo puppet
+ puppet resource group sysadmins ensure=present = Cria um grupo chamado sysdmins
+ puppet resource group sysadmins = Exibe as informações do grupo sysadmins
+ puppet resource user bob ensure=present groups=sysadmins = Adiciona o usuário bob no grupo criado sysadmins
+
+
+package { 'web server':
+ ensure => installed,
+ name => 'apache2',
+}
+
+=A linguagem Puppet=
+Crie um arquivo para criar um usuário, no exemplo o usuário será o bob:
+ nano bob.pp
+Adicione no arquivo o seguinte campo
+  group { 'sysadmins':
+    ensure => present,
+ }
+  user { 'bob':
+    ensure => present,
+    uid    => '9999',
+    groups => 'sysadmins',
+  }
+No exemplo acima criará o grupo sysadmins e o usuário bob.
+Para isso é necessário executar o comando :
+ puppet apply bob.pp
+== Modulos ==
+Para acessar os módulos é necessário saber o caminho 
+ puppet config print modulepath 
+normalmente o caminho é o 
+ /etc/puppetlabs/code/environments/production/modules
+Crie um manifest
+ mkdir -p /etc/puppetlabs/code/environments/production/modules/sysadmins/manifests
+Após criar as pastas crie uma arquivo 
+ nano init.pp 
+Copie os arquivos para dentro da pasta
+ class sysadmins {
+  group { 'sysadmins':
+    ensure => present,
+ }
+  user { 'bob':
+    ensure => present,
+    uid    => '9999',
+    groups => 'sysadmins',
+  }
+ user { 'susan':
+    ensure => present,
+    uid    => '9998',
+    groups => 'sysadmins',
+  }
+ user { 'peter':
+    ensure => present,
+    uid    => '9997',
+    groups => 'sysadmins',
+  }
+ }
+
+Para criar os usuários e grupo dessa classe digite 
+ puppet apply -e 'include sysadmins'
+
+Para exibir o caminho do manifest digite 
+ puppet module list
+O resultado será este 
+ /etc/puppetlabs/code/environments/production/modules
+ └── sysadmins (???)
+ /etc/puppetlabs/code/modules (no modules installed)
+ /opt/puppetlabs/puppet/modules (no modules installed)
+Ou seja, será necessário adicionar a pasta que foi criada sysadmins nos módulos
+Digite o comando abaixo para exibir o caminho dos módulos
+  puppet config print manifest
+O caminho padrão é este:
+ /etc/puppetlabs/code/environments/production/manifests
+Crie um arquivo 
+ nano site.pp
+Adicione a pasta sysadmins 
+  node "puppetagent.wfs.com.br" {
+   include sysadmins
+ }
+Agora a pasta será incluída
+As configurações que foram criadas no arquivo 
+ /etc/puppetlabs/code/environments/production/modules/sysadmins/manifests/init.pp
+Quando for executado o comando
+ puppet agent -t será replicada
+== Modulo 2 ==
+Iremos criar um modulo dentro do seguinte diretorio
+ /etc/puppetlabs/code/environments/production/modules/
+ ├── motd
+ │   ├── files
+ │   │   └── motd.txt
+ │   └── manifests
+ │       └── init.pp
+
+Ou seja, será criado uma pasta 
+ Mkdir motd
+E dentro de motd 
+  mkdir files && mkdir manifests
+dentro de files 
+  touch motd.txt
+as informações de dentro do arquivo motd.txt
+  Welcome to Power Puppet Training!
+dentro de manifest
+  touch init.pp
+as informações de dentro do arquivo init.pp
+ class motd {
+   file { '/etc/motd':
+     ensure  => file,
+     source  => 'puppet:///modules/motd/motd.txt',
+     owner   => 'root',
+     group   => 'root',
+     mode    => '0644',
+     replace => false,
+  }
+    file { '/root/settings':
+      ensure => directory,
+  }
+  file { '/root/settings/motd':
+      ensure => symlink,
+      target  => '/etc/motd',
+  }
+ }
+
+A primeira parte irá criar uma arquivo em /etc/motd
+E será adicionado um texto do motd.txt com propriedades e permissões
+O replace =>  false significa que poderá  escrever no arquivo /etc/motd 
+e após rodar o puppet agent -t na máquina client ele não irá apaga o que o 
+client modificou.
+
+A segunda parte irá criar um diretório no /root/settings
+
+A terceira parte irá criar link simbolico dentro de /root/settings
+apontando o arquivo /etc/motd que foi criado inicialmente
+
+Para apontar esse modulo iremos criar um arquivo site.pp na seguinte
+estrutura:
+ /etc/puppetlabs/code/environments/production/manifests/
+ └── site.pp
+Dentro do arquivo site.pp terá o conteúdo abaixo:
+ node "puppetagent.wfs.com.br" {
+   include motd
+ }
+Onde haverá a inclusão do modulo motd''
+Para rodar no agent utilize o comando 
+ puppet agent -t
+
+= Instalação de software =
+==Executando um arquivo .SH==
+Arquivo install.sh 
+ #!/bin/bash
+ mkdir /opt/myapp
+Depois é preciso da permissão de execução para o arquivo
+ chmod +x
+Este arquivo criará uma pasta e ficara localizado no caminho 
+ /usr/local/bin
+Depois crie um arquivo 
+ nano criarpasta.pp
+Copie os arquivos abaixo para dentro 
+ exec { 'install application':
+    path    => '/usr/local/bin:/usr/bin:/bin',
+    command => 'install.sh',
+    creates => '/opt/myapp',
+  }
+Execute o arquivo 
+ puppet apply criarpasta.pp
+
+
+
+package { 'web server':
+ ensure => installed,
+ name => 'apache2',
+ }
+= Relationship =
