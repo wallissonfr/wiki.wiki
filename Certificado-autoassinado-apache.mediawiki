@@ -1,0 +1,120 @@
+= Dependências =
+ apt-get install apache2 mariadb-server php7.3 php7.3-mysql libapache2-mod-php7.3 
+ apt-get install php-xml php-mbstring openssl ssh zip unzip tar gzip nload iptraf tcpdump bmon 
+ apt-get install iotop php7.3-curl php7.3-gd php7.3-mbstring php7.3-curl htop ssl
+
+== Configurações do Certificado ==
+* Altere o os arquivos default no arquivo openssl.conf, no arquivo nano /etc/ssl/openssl.cnf conforme exemplo abaixo:
+ [ req_distinguished_name ]
+ countryName = Country Name (2 letter code)
+ countryName_default = BR
+ countryName_min = 2
+ countryName_max = 2
+ 
+ stateOrProvinceName = State or Province Name (full name)
+ stateOrProvinceName_default = DistritoFederal
+ 
+ localityName = Locality Name (eg, city)
+ localityName_default = Brasília
+ 
+ 0.organizationName = Organization Name (eg, company)
+ 0.organizationName_default = PMH Produtos Médicos Hospitalares LTDA 
+ 
+ # we can do this but it is not needed normally :-)
+ #1.organizationName = Second Organization Name (eg, company)
+ #1.organizationName_default = World Wide Web Pty ltd
+ 
+ organizationalUnitName = Organizational Unit Name (eg, section)
+ organizationalUnitName_default = TI
+ 
+ commonName = Common Name (e.g. server FQDN or YOUR name)
+ commonName_max = 64
+ commonName_default = wfswiki.pmh.com.br
+ 
+ emailAddress = Email Address
+ emailAddress_max = 64
+ emailAddress_default = wallissonfs@gmail.com 
+=== Criar uma pasta ssl ===
+A pasta com o nome ssl deverá ser criada dentro do diretório /etc/apache2/ comando para a criação
+ mkdir -p /etc/apache2/ssl
+=== Gerador de certificado ===
+Crie um arquivo gerar_certificado.sh com o comando
+ nano /etc/apache2/ssl/gerar_certificado.sh
+conteúdo abaixo
+
+ openssl genrsa -des3 -out certificadotmp.key 2048
+ openssl req -new -key certificadotmp.key -out certificadotmp.csr
+ openssl rsa -in certificadotmp.key -out certificadotmp.key.insecure
+ mv certificadotmp.key.insecure certificadotmp.key
+ openssl x509 -req -days 3650 -in certificadotmp.csr -signkey certificadotmp.key -out certificadotmp.crt
+ mv certificadotmp.csr   server.csr
+ mv certificadotmp.key   server.key
+ mv certificadotmp.crt   server.crt
+ echo ""
+ echo "[ OK ]"
+Depois de criado execute o comando sh gerar_certificado.sh onde estiver no certificado, neste caso o local é /etc/apache2/ssl/
+
+=== Dados do certificado ===
+* Entre com uma senha para gerar o certificado, ex: 12345 e digite ela novamente enquanto pedi-la 
+* Vá apertando enter enquanto tiver as opções default e caso peça uma senha novamente digite a mesma do inicio
+* O certificado será gerado dentro da pasta ssl com dois arquivos o server.crt e  o server.key
+* Outro arquivo que será gerado é o server.csr ele foi necessário para gerar o script, mas não será mais necessário
+==== Ative o módulo SSL ====
+Para ativar o modulo ssl digite o comando
+ a2enmod ssl
+ /etc/init.d/apache2 restart
+===Configurando apache===
+Renomeie o arquivo dentro da pasta sites-enabled
+
+ mv /etc/apache2/sites-enabled/000-default.conf /etc/apache2/sites-enabled/000-default
+
+Crie uma arquivo no nano com o final conf
+
+ nano /etc/apache2/sites-enabled/nomedosite.conf 
+Copie e cole os arquivos abaixo modificando com campos conforme a sua necessidade
+ # ################################# #
+ # wikiteste.pmh.com.br                #
+ # ################################# #
+ <VirtualHost *:80>
+   #nome do site
+   ServerName wikiteste.pmh.com.br
+   #Redirecionar as requisicoes http para https
+   Redirect Permanent / https://wikiteste.pmh.com.br 
+ </VirtualHost>
+
+ #Porta do site
+ <VirtualHost *:443>
+  #Nome do site 
+  ServerName  wikiteste.pmh.com.br
+  #local onde esta o site  
+  DocumentRoot /var/www/html/mediawiki
+  #ativa o  SSLEngine o
+  SSLEngine on
+  #Caminhos onde foram gerados as chaves
+  SSLCertificateFile     /etc/apache2/ssl/server.crt
+  SSLCertificateKeyFile  /etc/apache2/ssl/server.key
+  SetEnvIf User-Agent ".*MSIE.*" nokeepalive ssl-unclean-shutdown
+
+  # ==================================================
+  # Customizacao do LOG
+  # ==================================================
+  # Formato do Log DEFLATE
+  # ----------------------------------------------------
+  #LogFormat '"%r" [ Normal: %{instr}n ] - [ Compress: %{outstr}n ] - [%{ratio}n%%]' DEFLATE
+  # Localizacao do Log DEFLATE
+  # ----------------------------------------------------
+  #CustomLog /var/log/deflate.log DEFLATE
+  # Formato do Log ACESSO
+  # ----------------------------------------------------
+  LogFormat "%a %t %h \"%r\" %>s %b" combined
+  # Localizacao do Log ACESSO
+  # ---------------------------------------------------- 
+  CustomLog /var/log/wikiteste.pmh.com.br-access.log combined
+  # Localizacao do Log de Erro ACESSO
+  # ----------------------------------------------------
+  ErrorLog  /var/log/wikiteste.pmh.com.br-error.log
+ </VirtualHost>
+
+Após salvar realizar o procedimento acima execute os seguintes comandos
+ a2enmod ssl
+ /etc/init.d/apache2 restart
