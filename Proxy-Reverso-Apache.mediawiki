@@ -1,0 +1,61 @@
+==Modelo==
+ Máquina cliente Cliente ----> Servidor Proxy Reverso --->  Servidor Web
+== Dependencias ==
+ apt install apache2
+
+==Configuracao==
+A configuração é realizada no Servidor Proxy Reverso, a máquina cliente irá acessar um endereço com destino a máquina proxy no qual será direcionado para o servidor web para configurar em https e SSL
+utilize a configuração abaixo:
+
+No servidor proxy reverso vá em crie um arqui no local nano /etc/apache2/sites-enabled/nomedosite.conf 
+
+Se o site destino for https será preciso configurar o certificado autoassinado, link para configuração https://wikiwfs.pmh.com.br/index.php/Certificado_autoassinado_apache2
+
+ ProxyVia On
+ <VirtualHost *:443>
+         ServerName proxmox2.empresax.com.br
+
+         SSLEngine on
+         SSLProxyEngine On
+         SSLProxyVerify none
+         SSLProxyCheckPeerCN off
+         SSLProxyCheckPeerName off
+         SSLProxyCheckPeerExpire off
+         SSLCertificateFile /etc/apache2/ssl/proxmox2/server.crt
+         SSLCertificateKeyFile /etc/apache2/ssl/proxmox2/server.key
+
+         ProxyPreserveHost On
+         ProxyRequests Off
+         ProxyPass             /   https://172.16.1.11:8006/
+         ProxyPassReverse     /   https://172.16.1.11:8006/
+
+ </VirtualHost>
+
+
+O endereço  https://172.16.1.10:8006/ será o endereço destino. O ServerName proxmox.pmh.com.br é o dns . 
+Depois é necessário configurar no dns ou local no arquivo hosts
+
+Para configuração http faça o mesmo procedimento, porém com o seguinte código
+ ProxyVia On
+ <VirtualHost *:80>
+        ServerName proxmox.pmh.com.br
+
+        ProxyPreserveHost On
+        ProxyRequests Off
+        ProxyPass             /   http://172.16.1.10:8006/
+        ProxyPassReverse     /   http://172.16.1.10:8006/
+
+ </VirtualHost>
+
+==Ativando Modulos==
+Para ativar os modulos basta executar os comando abaixo:
+    a2enmod proxy
+    a2enmod proxy_http
+    a2enmod proxy_ajp
+    a2enmod rewrite
+    a2enmod deflate
+    a2enmod headers
+    a2enmod proxy_balancer
+    a2enmod proxy_connect
+    a2enmod proxy_html
+    a2enmod lbmethod_byrequests
