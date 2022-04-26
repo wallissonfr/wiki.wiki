@@ -5,5 +5,6 @@
   -v = verboso
   -h = humano
   -a = faz uma copia recursiva e preserva os atributos
+  -u = realiza o update, atualiza apenas os arquivos novos e modificados
 
  rsync -hv ./* usuario@192.168.0.2:/home/usuario/Backup = Copia somente os arquivos (ignorando os diretórios) para o destino 192.168.0.2:/home/usuario/Backup mas não preserva os as permissões e atributos.
