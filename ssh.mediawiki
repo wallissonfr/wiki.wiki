@@ -8,7 +8,7 @@ E depois converta
   puttygen nomedachaveprivada -o nomedanovachave.ppk -O private
 
 Para adicionar a chave utilize o seguinte comando:
-  useradd -m -s /bin/bash -G sudo nomedousuario &&
-  sudo -u nomedousuario mkdir /home/nomedousuario/.ssh &&
-  sudo -u nomedousuario echo ssh-rsa coloqueaquiachave > /home/nomedousuario/.ssh/authorized_keys
+
+useradd -m -s /bin/bash -G sudo nomedousuario  && sudo -u nomedousuario mkdir /home/nomedousuario/.ssh &&  sudo -u nomedousuario echo ssh-rsa coloqueaquiachave > /home/nomedousuario/.ssh/authorized_keys
+ 
  
