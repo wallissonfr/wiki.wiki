@@ -1,0 +1,12 @@
+==SSH==
+Para gerar uma um par de chaves utilize o comando:
+  ssh-keygen -t rsa
+
+Após a criação para converter a chave privada de PEM para PPK instale primeiro o putty-tools:
+  apt install putty-tools
+E depois converta
+  puttygen nomedachaveprivada -o nomedanovachave.ppk -O private
+
+Para adicionar a chave utilize o seguinte comando:
+ useradd -m -s /bin/bash -G sudo nomedousuario && sudo -u nomedousuario mkdir /home/nomedousuario/.ssh && sudo -u nomedousuario echo ssh-rsa coloqueaquiachave > /home/nomedousuario/.ssh/authorized_keys
+ 
