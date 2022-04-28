@@ -1,6 +1,13 @@
 ==Tomcat==
-Para instalar o tomcat é necessário instalar primeiro o java
+Para instalar o tomcat é necessário instalar primeiro o java está é a versão default que está no repositório  
  apt-get update
  apt install default-jdk -y
+Se for necessário instalar as versões mais antigas utilize os comandos:
+Para instalar o Ubuntu Java Open JDK versão 11, devemos abrir um terminal e executar:
+ apt install openjdk-11-jdk
+Para instalar o Ubuntu Java Open JDK versão 9, execute:
+ apt install openjdk-9-jdk
+E para Java Open JDK 8 execute:
+ apt install openjdk-8-jdk
 Depois instale o tomcat
  apt-get install tomcat9
