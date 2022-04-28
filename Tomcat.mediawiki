@@ -11,3 +11,4 @@ E para Java Open JDK 8 execute:
  apt install openjdk-8-jdk
 Depois instale o tomcat
  apt-get install tomcat9
+==Adicionando certificado ssl==
