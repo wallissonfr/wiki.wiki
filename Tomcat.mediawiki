@@ -12,3 +12,40 @@ E para Java Open JDK 8 execute:
 Depois instale o tomcat
  apt-get install tomcat9
 ==Adicionando certificado ssl==
+Primeiro gere o certificado:
+Depois copie os arquivos para a pasta:
+ cp certificado.key /opt/certificados/
+ cp certificado.crt /opt/certificados/
+Configure as permissões
+  chown tomcat:tomcat /opt/certificados/certificado.crt
+  chown tomcat:tomcat /opt/certificados/
+No arquivo /etc/tomcat9/server.xml adicione as seguintes linhas:
+ <Connector executor="tomcatThreadPool"
+                port="80" protocol="HTTP/1.1"
+                connectionTimeout="20000"
+                redirectPort="443" />
+
+
+ <Connector SSLCertificateFile="/opt/certificados/certificado.crt"
+                SSLCertificateKeyFile="/opt/certificados/certificado.key"
+                SSLEnabled="true" maxThreads="150" port="443"
+                protocol="HTTP/1.1" scheme="https" secure="true" sslProtocol="TLSv1" />
+
+Para redirecionar requisições da porta 80 para a 443 adicione as linhas dentro do arquivo /etc/tomcat9/web.xml no final da linha dentro das tags </web-app> as seguintes linhas abaixo:
+
+  <security-constraint>
+     <web-resource-collection>
+         <web-resource-name>Entire Application</web-resource-name>
+         <url-pattern>/*</url-pattern>
+     </web-resource-collection>
+     <!-- auth-constraint goes here if you requre authentication -->
+     <user-data-constraint>
+         <transport-guarantee>CONFIDENTIAL</transport-guarantee>
+     </user-data-constraint>
+  </security-constraint>
+==Convertendo certificados para a extensão .jks==
+ openssl pkcs12 -export -name certificadotomcat -in /etc/ssl/certs/STAR_ipea_gov_br.crt -inkey /etc/ssl/private/star.ipea.gov.br.key -out myp12keystore.p12 && keytool -importkeystore -destkeystore certificadostar.jks -srckeystore myp12keystore.p12 -srcstoretype pkcs12 -alias certificadotomcat
+
+
+			   
+
