@@ -30,6 +30,12 @@ No arquivo /etc/tomcat9/server.xml adicione as seguintes linhas:
                 SSLCertificateKeyFile="/opt/certificados/certificado.key"
                 SSLEnabled="true" maxThreads="150" port="443"
                 protocol="HTTP/1.1" scheme="https" secure="true" sslProtocol="TLSv1" />
+Outra opção de configuração é da seguinte forma
+ <Connector port="443"  protocol="HTTP/1.1"
+             SSLEnabled="true"
+             scheme="https" secure="true" clientAuth="false"
+             sslProtocol="TLS" keystoreFile="/etc/ssl/certs/nomedocertificado.pfx"
+             KeystorePass="senha" keystoreType="PKCS12" />
 
 Para redirecionar requisições da porta 80 para a 443 adicione as linhas dentro do arquivo /etc/tomcat9/web.xml no final da linha dentro das tags </web-app> as seguintes linhas abaixo:
 
@@ -43,6 +49,15 @@ Para redirecionar requisições da porta 80 para a 443 adicione as linhas dentro
          <transport-guarantee>CONFIDENTIAL</transport-guarantee>
      </user-data-constraint>
   </security-constraint>
+==Tomcat 8.5==
+<Connector
+           protocol="org.apache.coyote.http11.Http11NioProtocol"
+           port="443" maxThreads="200"
+           scheme="https" secure="true" SSLEnabled="true"
+           keystoreFile="/etc/ssl/certs/ipea-global-sign.pfx" keystorePass="ipea@123"
+           keystoreType="PKCS12"
+           clientAuth="false" sslProtocol="TLS"/>
+
 ==Convertendo certificados para a extensão .jks==
  openssl pkcs12 -export -name certificadotomcat -in /etc/ssl/certs/STAR_ipea_gov_br.crt -inkey /etc/ssl/private/star.ipea.gov.br.key -out myp12keystore.p12 && keytool -importkeystore -destkeystore certificadostar.jks -srckeystore myp12keystore.p12 -srcstoretype pkcs12 -alias certificadotomcat
 
