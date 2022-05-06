@@ -49,14 +49,37 @@ Para redirecionar requisições da porta 80 para a 443 adicione as linhas dentro
          <transport-guarantee>CONFIDENTIAL</transport-guarantee>
      </user-data-constraint>
   </security-constraint>
-==Tomcat 8.5==
+==Tomcat 8.5 configurar ssl==
+Para configurar o ssl configure dentro de /etc/tomcat8/server.xml com a seguinte configuração
+
 <Connector
            protocol="org.apache.coyote.http11.Http11NioProtocol"
            port="443" maxThreads="200"
            scheme="https" secure="true" SSLEnabled="true"
-           keystoreFile="/etc/ssl/certs/ipea-global-sign.pfx" keystorePass="ipea@123"
+           keystoreFile="/etc/ssl/certs/certificado.pfx" keystorePass="senha"
            keystoreType="PKCS12"
            clientAuth="false" sslProtocol="TLS"/>
+
+Ou com a configuração abaixo:
+<Connector
+           protocol="org.apache.coyote.http11.Http11AprProtocol"
+           port="8443" maxThreads="200"
+           scheme="https" secure="true" SSLEnabled="true"
+           SSLCertificateFile="/opt/certificados/nomedocertificado.crt"
+           SSLCertificateKeyFile="/opt/certificados/nomedocertificado.key"
+           SSLVerifyClient="optional" SSLProtocol="TLSv1+TLSv1.1+TLSv1.2"/>
+Para configurar na 443 utilize o:
+<Connector
+           protocol="org.apache.coyote.http11.Http11AprProtocol"
+           port="8443" maxThreads="200"
+           scheme="https" secure="true" SSLEnabled="true"
+           SSLCertificateFile="/opt/certificados/nomedocertificado.crt"
+           SSLCertificateKeyFile="/opt/certificados/nomedocertificado.key"
+           SSLVerifyClient="optional" SSLProtocol="TLSv1+TLSv1.1+TLSv1.2"/>
+Depois utilize o seguinte comando para liberar a 443 e 80:
+ sudo setcap cap_net_bind_service+ep /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java
+
+Fonte: https://wolfpaulus.com/tomcat-ssl/
 
 ==Convertendo certificados para a extensão .jks==
  openssl pkcs12 -export -name certificadotomcat -in /etc/ssl/certs/STAR_ipea_gov_br.crt -inkey /etc/ssl/private/star.ipea.gov.br.key -out myp12keystore.p12 && keytool -importkeystore -destkeystore certificadostar.jks -srckeystore myp12keystore.p12 -srcstoretype pkcs12 -alias certificadotomcat
