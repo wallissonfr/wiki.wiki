@@ -14,7 +14,7 @@
 
 Copia a pasta para a raiz do usuário
 
- rsync -hva nomedapasta/ nomedousuario@10.1.1.159:~/
+ rsync -hva nomedapasta nomedousuario@10.1.1.159:~/
 
 copia a pasta para a raiz do sistema
 
