@@ -21,5 +21,5 @@ copia a pasta para a raiz do sistema
 rsync -hva /extra root@nemesis:/
 
 Rsync com porta ex:
-rsync -vha -e "ssh -p 65050" /opt/rancher/dadosrancher root@192.168.0.100:/opt/rancher/
+ rsync -vha -e "ssh -p 65050" /opt/rancher/dadosrancher root@192.168.0.100:/opt/rancher/
 
