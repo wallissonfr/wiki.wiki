@@ -1,0 +1,9 @@
+==Como alterar o fuso horário do Ubuntu Linux===
+Para alterar o fuso horário do Ubuntu Linux execute este comando:
+ sudo timedatectl set-timezone IDENTIFICAÇÃO_DO_FUSO_HORARIO
+Para ver as identificações dos fusos horários disponíveis execute:
+ timedatectl list-timezones
+Use o comando grep para filtrar a saída do comando acima, como no próximo exemplo:
+ timedatectl list-timezones | grep Sao
+Fuso horário de São Paulo/Brasil:
+sudo timedatectl set-timezone America/Sao_Paulo
