@@ -7,3 +7,6 @@ Use o comando grep para filtrar a saída do comando acima, como no próximo exem
  timedatectl list-timezones | grep Sao
 Fuso horário de São Paulo/Brasil:
 sudo timedatectl set-timezone America/Sao_Paulo
+
+Outro comando alternativo é o:
+  dpkg-reconfigure tzdata
