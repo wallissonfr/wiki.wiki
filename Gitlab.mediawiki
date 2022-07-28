@@ -154,20 +154,20 @@ O sistema irá solicitar a URl e depois o Token e outros atributos, conforme exe
 
 Enter the GitLab instance URL (for example, https://gitlab.com/):
 https://gitlab.wfs.com.br
-Enter the registration token:
+ Enter the registration token:
 _bHcFH31WLFDFks8ae9f
-Enter a description for the runner:
+ Enter a description for the runner:
 [runner]: Runner Ubuntu
-Enter tags for the runner (comma-separated):
+ Enter tags for the runner (comma-separated):
 build
-Enter optional maintenance note for the runner:
+ Enter optional maintenance note for the runner:
 docker
-Registering runner... succeeded                     runner=_bHcFH31
-Enter an executor: docker, docker-ssh, shell, ssh, kubernetes, custom, parallels, virtualbox, docker+machine, docker-ssh+machine:
+ Registering runner... succeeded                     runner=_bHcFH31
+ Enter an executor: docker, docker-ssh, shell, ssh, kubernetes, custom, parallels, virtualbox, docker+machine, docker-ssh+machine:
 docker
-Enter the default Docker image (for example, ruby:2.7):
+ Enter the default Docker image (for example, ruby:2.7):
 docker
-Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
+ Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
  
 Configuration (with the authentication token) was saved in "/etc/gitlab-runner/config.toml" 
 
