@@ -194,14 +194,14 @@ Edite o arquivo /etc/gitlab-runner/config.toml com a seguinte da seguinte forma:
   [runners.docker]
     tls_verify = false
     image = "docker:latest"
-    extra_hosts = ["gitlab.wfs.com.br:10.10.10.201"]
+    extra_hosts = ["gitlab.wfs.com.br:10.10.10.200"]
     privileged = false
     oom_kill_disable = false
     disable_cache = false
     volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache" , "/builds:/builds"]
     shm_size = 0
 
-O token tem que permanecer o mesmo que estava no arquivo antes de editar, no extras_hosts o ip é do runner
+O token tem que permanecer o mesmo que estava no arquivo antes de editar, no extras_hosts o ip é do gitlab
 
 Depois 
  gitlab-runner status
