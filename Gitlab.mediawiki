@@ -245,7 +245,7 @@ Depois
  systemctl daemon-reload
  systemctl enable nexus.service
  systemctl start nexus.service
- 
+
  sleep 10
  echo "nexus.scripts.allowCreation=true" >> /opt/sonatype-work/nexus3/etc/nexus.properties
 
