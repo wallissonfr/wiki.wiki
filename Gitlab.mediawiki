@@ -118,7 +118,7 @@ Configure conforme exemplo:
 Instale o Docker
  apt-get update
  apt-get upgrade
- apt-get install -y apt-transport-https ca-certificates curl software-properties-common docker.io socat
+ apt-get install -y apt-transport-https ca-certificates curl software-properties-common docker.io socat gnupg2 pass
  systemctl start docker
  systemctl enable docker
 Baixe o Runner
