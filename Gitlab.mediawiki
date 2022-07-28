@@ -177,10 +177,10 @@ Edite o arquivo /etc/gitlab-runner/config.toml com a seguinte da seguinte forma:
  concurrent = 8
  check_interval = 10
 
-[session_server]
-  session_timeout = 1800
+ [session_server]
+   session_timeout = 1800
 
-[[runners]]
+ [[runners]]
   name = "Runner 01 GitlabWFS"
   url = "https://gitlab.wfs.com.br"
   token = "z-RTnTZoMuG4B34yv7H3"
