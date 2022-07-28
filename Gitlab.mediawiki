@@ -170,5 +170,36 @@ docker
  Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
  
 Configuration (with the authentication token) was saved in "/etc/gitlab-runner/config.toml" 
+==Configurando arquivo  /etc/gitlab-runner/config.toml ==
+Faça primeiro o backup cp /etc/gitlab-runner/config.toml /etc/gitlab-runner/config.toml.bkp 
+Edite o arquivo /etc/gitlab-runner/config.toml com a seguinte da seguinte forma:
+concurrent = 8
+check_interval = 10
 
+[session_server]
+  session_timeout = 1800
+
+[[runners]]
+  name = "Runner 01 GitlabWFS"
+  url = "https://gitlab.wfs.com.br"
+  token = "z-RTnTZoMuG4B34yv7H3"
+  tls-ca-file = "/home/gitlab-runner/data/certs/ca.crt"
+  executor = "docker"
+  environment = ["GIT_SSL_NO_VERIFY=true"]
+  [runners.custom_build_dir]
+  [runners.cache]
+    [runners.cache.s3]
+    [runners.cache.gcs]
+  [runners.docker]
+    tls_verify = false
+    image = "docker:latest"
+    extra_hosts = ["gitlab.wfs.com.br:10.10.10.201"]
+    privileged = false
+    oom_kill_disable = false
+    disable_cache = false
+    volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache" , "/builds:/builds"]
+    shm_size = 0
+
+O token tem que permanecer o mesmo que estava no arquivo antes de editar, no extras_hosts o ip é do runner
+ 
  
