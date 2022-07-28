@@ -228,9 +228,11 @@ Depois
  sed -i "s|run_as_user=''|run_as_user='nexus'\nNEXUS_HOME='/opt/nexus'|" /opt/nexus/bin/nexus
  echo 'run_as_user="nexus"' > /opt/nexus/bin/nexus.rc
 
-  echo '[Unit]
-  Description=nexus service
-  After=network.target
+  
+
+ echo '[Unit]
+ Description=nexus service
+ After=network.target
   
  [Service]
  Type=forking
