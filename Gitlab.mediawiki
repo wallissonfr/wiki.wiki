@@ -207,3 +207,4 @@ Depois
  gitlab-runner status
  gitlab-runner verify
  gitlab-runner restart
+==Instalado nexus==
