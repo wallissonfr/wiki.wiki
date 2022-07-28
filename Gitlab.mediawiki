@@ -147,12 +147,28 @@ Depois Registre o Gitlarunner no Gitlab
  Enter the registration token:
  _bHcFH31WLFDFks8ae9f O Token tem que pegar no gitlab em admin> Overview -> Runners
  Enter a description for the runner:
- [K8S-2]: Runner Ubuntu
- Enter tags for the runner (comma-separated):
- build
- Registering runner... succeeded                     runner=_bHcFH31
- Enter an executor: custom, shell, ssh, virtualbox, kubernetes, docker, docker-ssh, parallels, docker+machine, docker-ssh+machine:
- docker
- Enter the default Docker image (for example, ruby:2.6):
- docker
- Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
+ 
+Depois de pegar o token digite o seguinte comando no Runner para registrar:
+  gitlab-runner register --tls-ca-file="/home/gitlab-runner/data/certs/ca.crt"
+O sistema irá solicitar a URl e depois o Token e outros atributos, conforme exemplo:
+
+Enter the GitLab instance URL (for example, https://gitlab.com/):
+https://gitlab.wfs.com.br
+Enter the registration token:
+_bHcFH31WLFDFks8ae9f
+Enter a description for the runner:
+[runner]: Runner Ubuntu
+Enter tags for the runner (comma-separated):
+build
+Enter optional maintenance note for the runner:
+docker
+Registering runner... succeeded                     runner=_bHcFH31
+Enter an executor: docker, docker-ssh, shell, ssh, kubernetes, custom, parallels, virtualbox, docker+machine, docker-ssh+machine:
+docker
+Enter the default Docker image (for example, ruby:2.7):
+docker
+Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
+ 
+Configuration (with the authentication token) was saved in "/etc/gitlab-runner/config.toml" 
+
+ 
