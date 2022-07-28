@@ -246,6 +246,9 @@ Depois
  systemctl enable nexus.service
  systemctl start nexus.service
 
+Para verificar o log da instalação:
+ tail -f /opt/sonatype-work/nexus3/log/nexus.log
+
  sleep 10
  echo "nexus.scripts.allowCreation=true" >> /opt/sonatype-work/nexus3/etc/nexus.properties
 
