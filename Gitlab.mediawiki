@@ -173,8 +173,9 @@ Configuration (with the authentication token) was saved in "/etc/gitlab-runner/c
 ==Configurando arquivo  /etc/gitlab-runner/config.toml ==
 Faça primeiro o backup cp /etc/gitlab-runner/config.toml /etc/gitlab-runner/config.toml.bkp 
 Edite o arquivo /etc/gitlab-runner/config.toml com a seguinte da seguinte forma:
-concurrent = 8
-check_interval = 10
+ 
+ concurrent = 8
+ check_interval = 10
 
 [session_server]
   session_timeout = 1800
