@@ -202,5 +202,8 @@ Edite o arquivo /etc/gitlab-runner/config.toml com a seguinte da seguinte forma:
     shm_size = 0
 
 O token tem que permanecer o mesmo que estava no arquivo antes de editar, no extras_hosts o ip é do runner
- 
- 
+
+Depois 
+ gitlab-runner status
+ gitlab-runner verify
+ gitlab-runner restart
