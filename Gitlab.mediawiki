@@ -113,6 +113,18 @@ Configure conforme exemplo:
       #admin_group: ''
       #sync_ssh_keys: false
  EOS
+==Atualização do Gitlab==
+Para atualizar basta digitar
+ apt-get update
+ apt-get upgrade
+Caso seja uma  versão antiga será necessário atualizar de forma incremental.
+Para saber a versão atual digite:
+ dpkg -s gitlab-ce | grep Version
+Para ver todas as versões de atualizações disponíveis digite:
+ apt-cache madison gitlab-ce
+Para atualiza para um versão especifica:
+ apt-get install gitlab-ce=14.10.5-ce.0  -V
+
 
 ==Instalar e configurar o Gitlab Runner==
 Instale o Docker
