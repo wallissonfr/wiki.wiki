@@ -29,7 +29,7 @@ Se não funcionar utilize o comando:
  kubectl get pods -o wide = Exibe as informações do pod com mais detalhes
  kubectl describe pod nginx = Exibe as informações do pode por nome, neste caso nginx
  kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
-kubectl create namespace nomedonamspace = Cria um namespace
+ kubectl create namespace nomedonamspace = Cria um namespace
  kubectl get pods --all-namespaces = Exibe todos os os pods e namespace
  kubectl --namespace nomedonamespace logs nomedopod = Exibe o log do pod
  kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
