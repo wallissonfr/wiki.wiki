@@ -36,6 +36,7 @@ Se não funcionar utilize o comando:
  kubectl get deployments = Exibe os deployments
  kubectl delete deployment nomeparaapagar = Apaga um deployments
  kubectl get volume -n nomedonamespace = Exibe o volume do namespace
+ kubectl get pv = Exibe os persistente volumes
  kubectl get namespace = Lista todos os namespaces
  kubectl get services = Listar todos os serviços do namespace  
  kubectl get services --all-namespaces = Listar todos os serviços de todos namespaces
