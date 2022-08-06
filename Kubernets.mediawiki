@@ -35,6 +35,7 @@ Se não funcionar utilize o comando:
  kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
  kubectl get deployments = Exibe os deployments
  kubectl delete deployment nomeparaapagar = Apaga um deployments
+ kubectl get namespace = Lista todos os namespaces
  kubectl get services = Listar todos os serviços do namespace  
  kubectl get services --all-namespaces = Listar todos os serviços de todos namespaces
 
