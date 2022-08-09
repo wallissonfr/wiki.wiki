@@ -27,7 +27,7 @@ Se não funcionar utilize o comando:
  minikube status = Verifica o status do minikube
 ===Comandos de delete ===
  kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
-kubectl delete --namespace=nomedonamespace pod nomedopod g = Deleta um pod de um namespace especifico 
+ kubectl delete --namespace=nomedonamespace pod nomedopod g = Deleta um pod de um namespace especifico 
  
  kubectl run nginx --image nginx = Cria um novo pod com o nome de nginx e com a imagem do nginx
  kubectl get pods = Exibe as informações do pod
