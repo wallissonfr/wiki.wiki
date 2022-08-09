@@ -32,6 +32,7 @@ Se não funcionar utilize o comando:
  kubectl create namespace nomedonamspace = Cria um namespace
  kubectl get pods --all-namespaces = Exibe todos os os pods e namespace
  kubectl --namespace nomedonamespace logs nomedopod = Exibe o log do pod
+ kubectl get pods --namespace=nomedonamespace  = Lista os pods do namespace especificado 
  kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
  kubectl get deployments = Exibe os deployments
  kubectl delete deployment nomeparaapagar = Apaga um deployments
