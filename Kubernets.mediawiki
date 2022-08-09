@@ -21,14 +21,19 @@ Inicializar um cluster
 Se não funcionar utilize o comando:
  minikube start --force --driver=docker
 ==Comandos==
+ ===Comandos minikube===
  minikube delete = Deleta o cluster
  minikube start --force = Cria um novo cluster
  minikube status = Verifica o status do minikube
+===Comandos de delete ===
+ kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
+kubectl delete --namespace=nomedonamespace pod nomedopod g = Deleta um pod de um namespace especifico 
+ 
  kubectl run nginx --image nginx = Cria um novo pod com o nome de nginx e com a imagem do nginx
  kubectl get pods = Exibe as informações do pod
  kubectl get pods -o wide = Exibe as informações do pod com mais detalhes
  kubectl describe pod nginx = Exibe as informações do pode por nome, neste caso nginx
- kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
+
  kubectl create namespace nomedonamspace = Cria um namespace
  kubectl get pods --all-namespaces = Exibe todos os os pods e namespace
  kubectl --namespace nomedonamespace logs nomedopod = Exibe o log do pod
@@ -39,6 +44,7 @@ Se não funcionar utilize o comando:
  kubectl get volume -n nomedonamespace = Exibe o volume do namespace
  kubectl get pv = Exibe os persistente volumes
  kubectl get namespace = Lista todos os namespaces
+===Comandos de Services ==
  kubectl get services --namespace=nomedonamespace = Lista os services do namespace especificado 
  kubectl get services = Listar todos os serviços do namespace  
  kubectl get services --all-namespaces = Listar todos os serviços de todos namespaces
