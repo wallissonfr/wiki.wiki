@@ -28,6 +28,8 @@ Se não funcionar utilize o comando:
 ===Comandos de delete===
  kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
  kubectl delete --namespace=nomedonamespace pod nomedopod = Deleta um pod de um namespace especifico 
+ kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
+ kubectl delete deployment nomeparaapagar = Apaga um deployments
  
  kubectl run nginx --image nginx = Cria um novo pod com o nome de nginx e com a imagem do nginx
  kubectl get pods = Exibe as informações do pod
@@ -38,9 +40,9 @@ Se não funcionar utilize o comando:
  kubectl get pods --all-namespaces = Exibe todos os os pods e namespace
  kubectl --namespace nomedonamespace logs nomedopod = Exibe o log do pod
  kubectl get pods --namespace=nomedonamespace  = Lista os pods do namespace especificado 
- kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
+
  kubectl get deployments = Exibe os deployments
- kubectl delete deployment nomeparaapagar = Apaga um deployments
+
  kubectl get volume -n nomedonamespace = Exibe o volume do namespace
  kubectl get pv = Exibe os persistente volumes
  kubectl get namespace = Lista todos os namespaces
