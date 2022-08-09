@@ -25,6 +25,11 @@ Se não funcionar utilize o comando:
  kubectl get services --namespace=nomedonamespace = Lista os services do namespace especificado 
  kubectl get services = Listar todos os serviços do namespace  
  kubectl get services --all-namespaces = Listar todos os serviços de todos namespaces
+
+ kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
+ kubectl delete --namespace=nomedonamespace pod nomedopod = Deleta um pod de um namespace especifico
+ kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
+ kubectl delete deployment nomeparaapagar = Apaga um deployments
 ===Comandos de delete===
  kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
  kubectl delete --namespace=nomedonamespace pod nomedopod = Deleta um pod de um namespace especifico
