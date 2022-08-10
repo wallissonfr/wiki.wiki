@@ -37,7 +37,7 @@ Se não funcionar utilize o comando:
 ===Comandos de PVC===
  kubectl get pvc = Lista todos os pvcs
  kubectl get pvc --namespace=nomedopvc = Lista todos os pvcs específicos
-kubectl describe pvc nomedopvc = Exibe a descrição de um pvc
+ kubectl describe pvc nomedopvc = Exibe a descrição de um pvc
  kubectl describe pvc nomedopvc --namespace=nomedonamespace = Exibe a descrição do pvc de namespace especifico
 
 
