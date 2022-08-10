@@ -30,6 +30,15 @@ Se não funcionar utilize o comando:
  kubectl delete --namespace=nomedonamespace pod nomedopod = Deleta um pod de um namespace especifico
  kubectl delete namespaces nomedonamespace = Deleta um namespace (Ao apagar o namespace deleta todos os os vinculados a ele)
  kubectl delete deployment nomeparaapagar = Apaga um deployments
+===Comandos de PV===
+ kubectl get pv = Lista todos os pvcs
+===Comandos de PVC===
+ kubectl get pvc = Lista todos os pvcs
+ kubectl get pvc --namespace=nomedopvc = Lista todos os pvcs específicos
+kubectl describe pvc nomedopvc = Exibe a descrição de um pvc
+ kubectl describe pvc nomedopvc --namespace=nomedonamespace = Exibe a descrição do pvc de namespace especifico
+
+
 
  kubectl delete pod nginx-4 = Deleta o pod de nome nginx-4
  kubectl delete --namespace=nomedonamespace pod nomedopod = Deleta um pod de um namespace especifico
