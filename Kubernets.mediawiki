@@ -53,6 +53,7 @@ Se não funcionar utilize o comando:
  kubectl describe pod nginx = Exibe as informações do pode por nome, neste caso nginx
 
  kubectl create namespace nomedonamspace = Cria um namespace
+ kubectl apply -f nome.yaml -n nomedonamspace = Cria o manifesto no namespace especifico
  kubectl get pods --all-namespaces = Exibe todos os os pods e namespace
  kubectl --namespace nomedonamespace logs nomedopod = Exibe o log do pod
  kubectl get pods --namespace=nomedonamespace  = Lista os pods do namespace especificado 
